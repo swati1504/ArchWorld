@@ -11,7 +11,9 @@ This study constructs and audits a subset of 54 landmarks. It implements three s
 \subsubsection{Selecting whole landmarks}
 ArchWorld contains 396 landmarks. We select 54 landmarks from a frozen development pool of 317. The experimental cohort comprises 18 calibration landmarks and 36 internal confirmation landmarks. The primary evaluation uses the confirmation cohort with settings frozen from calibration. The 54-landmark set contains entire landmark identities. The number of photographs used in a reconstruction is determined separately.
 
-We retain a previously frozen set of 40 landmarks and add one example for each of its 13 missing named anchor labels and its missing-label category. Because each landmark has one supplied anchor label, 14 additions are the minimum needed to cover these categories while retaining the original 40. This constraint does not establish 54 as an optimal sample size.
+The 317 eligible identities are a pre-existing frozen development list, not a set chosen by reconstruction quality. Our selection has two stages. First, we search across subset sizes and select 40 using a coverage-curve elbow heuristic. At each size, candidates cover all nine building types and eight regions, with integer building-type counts approximating the development proportions. A local swap search minimizes the coverage-and-balance score below. We fit a nonincreasing curve to the average of mean and 95th-percentile nearest-selected distance. After normalizing size and coverage gain, the largest gain above the line between the endpoints defines the elbow. The executed search selects 40. This is a diminishing-returns heuristic, not a confidence level or a statistical guarantee of representativeness. Appendix~\ref{app:selection-method} specifies the distances, size grid, search, and diagnostics.
+
+Second, we retain these exact 40 and add one example for each of their 13 missing named anchor labels and their missing-label category. Because each landmark has one supplied anchor label, 14 additions are the minimum needed to cover these categories while retaining the original 40. This constraint does not establish 54 as an optimal sample size.
 
 Among the 336 feasible combinations of additions, we choose the set $S$ minimizing
 \begin{equation}
@@ -19,14 +21,14 @@ Among the 336 feasible combinations of additions, we choose the set $S$ minimizi
        +0.15\overline{\mathrm{TV}}_S+0.15\overline{\mathrm{KS}}_S.
  \label{eq:structured-subset}
 \end{equation}
-For each unselected training landmark $x$, $d_S(x)=\min_{s\in S}D(x,s)$ is the distance to its nearest selected landmark. The mean and 95th percentile are evaluated on the 263 unselected training landmarks, excluding selected landmarks' self-distances. The composite distance $D$ equally weights four normalized descriptor families. These comprise full-image VGGT feature means and variation, categorical metadata (building type, region, and anchor), physical extent, and photo-collection properties (image count, duplicates, resolution, and aspect ratio). Normalization uses training landmarks only. The same saved descriptor distances are used for selection and its coverage audit.
+For each unselected landmark $x$, $d_S(x)=\min_{s\in S}D(x,s)$ is the distance to its nearest selected landmark. Here $\bar d_S$ and $d_{95,S}$ are the mean and 95th percentile of those distances. They are evaluated on 277 unselected landmarks for the original 40 and 263 for the final 54, excluding selected landmarks' zero self-distances. The composite distance $D$ equally weights four normalized descriptor families. These comprise full-image VGGT feature means and variation, categorical metadata (building type, region, and anchor), physical extent, and photo-collection properties (image count, duplicates, resolution, and aspect ratio). Normalization uses development landmarks only. The same saved descriptor distances are used for selection and its coverage audit.
 
 The categorical penalty averages total variation over building type, region, and supplied anchor. The numeric penalty averages the Kolmogorov--Smirnov distance over extent, image count, duplicate fraction, and median megapixels. These distances are
 \begin{equation}
 \mathrm{TV}(p,q)=\tfrac12\sum_k|p_k-q_k|,\qquad
 \mathrm{KS}(F,G)=\sup_t|F(t)-G(t)|.
 \end{equation}
-Equation~\ref{eq:structured-subset} is a constrained coverage-and-balance heuristic. It uses descriptors from the development pool only, does not use reconstruction errors, and does not enforce proportional category quotas.
+In these expressions, $p$ and $q$ are subset and development category proportions and $F$ and $G$ are their empirical cumulative distributions for a numeric feature. TV measures category-proportion mismatch and KS the largest cumulative-distribution mismatch. Bars in Equation~\ref{eq:structured-subset} denote averages across the listed fields. The coefficients are design weights, not learned parameters. Neither selection stage uses reconstruction errors. Approximate building-type counts constrain the original-40 search, whereas the final fixed-base repair enforces anchor coverage without proportional category quotas.
 
 \begin{table}[t]
 \caption{Distribution gaps for the selected 54 landmarks. Lower is closer. The full-benchmark column is a post-selection metadata audit. Dashes indicate unavailable full-benchmark photo descriptors.}
@@ -61,11 +63,13 @@ The nearest-selected distance on unselected training landmarks has mean 0.50175 
 \end{figure*}
 
 \subsubsection{Calibration, confirmation, and image sampling}
-A metadata-only search over 512 candidate allocations, using seed 1729, freezes 18 calibration and 36 internal confirmation landmarks. It favors anchor and region coverage and distribution balance. Supported anchor types retain at least two calibration examples and one confirmation example. Hyperparameters minimize mean calibration error and are frozen before confirmation. The confirmation landmarks are the reporting cohort, not additional tuning examples.
+A metadata-only search over 512 candidate allocations, using seed 1729, freezes 18 calibration and 36 internal confirmation landmarks. For every anchor label with at least three examples, each allocation first samples two for calibration and retains at least one for confirmation. Remaining calibration slots are filled to favor region and building-type coverage, then lower summed TV for those two fields relative to the 54. The candidate with greatest combined category coverage and then lowest TV is retained, with sorted landmark identities breaking remaining ties. The 18/36 allocation is a study design choice, not a power-analysis result. Hyperparameters minimize mean calibration error and are frozen before confirmation. Calibration selects settings without updating model weights. Confirmation evaluates those frozen settings on different landmark identities.
 
 The selection audit records 14,333 source photographs across the 54 landmarks. Reconstruction uses seeded uniform sampling of up to 50 distinct registered images with matching depth and validity data per landmark. All eligible images are retained when fewer than 50 are available, with a minimum of two. Landmarks are neither padded nor replaced. The actual experiments use 2,622 images in total, including 1,776 confirmation images. Counts range from 19 to 50 across the full subset. The confirmation set includes the 26-view Bell Tower of Vank Cathedral and 35 landmarks with 50 views. Images are repeated measurements within a landmark, not independent evaluation samples.
 
 SAM 3 masks are prepared once and reused by all hypotheses. Supplied anchors are retained except for documented manual corrections, namely bridge for Forth Bridge and obelisk for Washington Monument, whose supplied altar label produced empty masks. The corrections retain the landmark split. The selection audit uses the original supplied labels. Numeric mask validation is complete, but semantic review of all saved overlays remains necessary before architectural claims.
+
+SAM 3 is the segmentation model used to locate the named anchor in each image. Its pixel masks are mapped to the reconstruction model's patch-token grid. These anchor masks determine the attention objective and are distinct from the validity masks used by the geometric evaluator. The original labels contain a missing category, while the executed masks use the corrected labels. Consequently, the 54-landmark set has 25 supplied-label categories but 24 executed anchor labels, of which 23 occur in confirmation. Dataset selection encodes all original photographs, while reconstruction uses the separately sampled registered views. The two image populations must not be conflated.
 
 \subsection{Structured Intervention Rules}
 \label{sec:structured-rules}
@@ -81,6 +85,8 @@ Layer activation and gradient magnitudes can differ, so a fixed coefficient need
 \end{equation}
 Empty masks and zero masked gradients give a zero step. Before clipping and acceptance, this targets an anchor-masked update magnitude of approximately $\alpha$ times the masked activation magnitude. Here $\alpha$ is a relative-strength hyperparameter. It is not directly comparable numerically to scalar $\eta$.
 
+The notation $T_l[M]$ selects anchor-token activation vectors and $g_l[M]$ selects their corresponding gradients. The norm is the Euclidean norm over all selected token and channel entries. These are the anchor activations and anchor gradients used in H1, not 3D points or model parameters. For example, activation norm 100 and gradient norm 2 with $\alpha=0.02$ give $\eta_l=1$ before clipping, hence an anchor-masked proposed update norm of 2. The example illustrates the calculation and is not an observed scene result.
+
 \subsubsection{H2 view-dependent strength}
 Let $n_v$ be the number of anchor tokens in view $v$ at the first intervention hook, and let $\bar n$ be their mean across views. Define
 \begin{equation}
@@ -89,6 +95,8 @@ Let $n_v$ be the number of anchor tokens in view $v$ at the first intervention h
  \label{eq:structured-h2}
 \end{equation}
 with base $\eta\in\{100,1000\}$. Views with more anchor tokens receive larger coefficients. The weights are fixed across layers so that this tests view-dependent rather than jointly layer-and-view-dependent coefficients. RMS normalization gives $V^{-1}\sum_v\eta_v^2=\eta^2$ when an anchor is present. It preserves the RMS coefficient, not the norm of the resulting gradient update or its reconstruction effect.
+
+RMS denotes root mean square. The added ones stabilize small counts and clipping limits the raw weighting range. Each view's coefficient multiplies gradients for all its tokens. A view with no anchor tokens can still receive an update when the scene has an anchor elsewhere. H2 changes the allocation of coefficients, not which views are evaluated.
 
 \subsubsection{H3 anchor-dependent strength}
 For an anchor category $a$ with calibration set $\mathcal C_a$, choose
@@ -118,6 +126,8 @@ All three studies select the same global scalar, $\eta=1000$. Its mean calibrati
 The experiments use NVIDIA L4 GPUs, float32 model weights with the reference autocast behavior, and seed 1729. The runner verifies fresh-reference equivalence, input identities, checkpoint integrity, view counts, metric normalization, and frozen calibration choices before accepting results. Resume checks require the recorded source and hardware/software profile. The final combined validation passed on November 24, 2026. All three studies use the same confirmation cohort, ordered images, masks, hardware/software, and shared control predictions and metrics.
 
 Each hypothesis completes all 54 landmarks with no unresolved failures. H1 and H2 each contain 198 completed scene/condition jobs. H3 contains 129, for 525 across the independent studies, excluding extra reference checks. Controls are repeated across studies. H3 reuses identical condition outputs when its lookup selects the global scalar. Its number of distinct jobs therefore falls below the three-condition-per-confirmation-landmark upper bound. These counts establish completion, not a wall-time speedup or equal computational cost across methods.
+
+For H1 and H2, calibration evaluates original VGGT, two scalar settings, and two structured settings on 18 landmarks, giving 90 jobs. Confirmation evaluates original VGGT, the chosen scalar, and the chosen structured rule on 36 landmarks, giving 108, totaling 198. H3 calibration evaluates original VGGT and the two scalar candidates on 18 landmarks, giving 54 jobs. Confirmation needs 72 original/scalar jobs plus three distinct scalar-100 outputs, giving 129 overall. A job is one landmark under one condition, not an independent statistical sample. The no-intervention control preserves the model's unmodified activations under the same scoring pipeline.
 
 \subsection{Results}
 \label{sec:structured-results}
@@ -255,5 +265,4 @@ The combined validator establishes numerical comparability, including exact agre
 \paragraph{Oracle and evaluation scope.}
 The study compares structured rules with no intervention and a calibration-selected scalar on the 36 internal confirmation landmarks. It does not contain a matched five-value oracle sweep on those landmarks. Consequently, these results do not quantify how much of the full oracle gap the structured rules close. The reported findings apply to this selected cohort and do not establish performance across the full benchmark.
 
-\subsection{Reproducibility}
-The report includes per-landmark results, frozen selections, calibration scores, diagnostics, and subset-audit evidence. The script \nolinkurl{reproduce_results.py} checks sample identities, calibration-only choices, counts, shared controls, and aggregate tables without a GPU. Its optional \texttt{--plots} flag regenerates the original results figures. The companion script \nolinkurl{anchor_analysis/analyze_by_anchor.py} verifies the confirmation labels against the frozen plan and regenerates all anchor tables, win/tie/loss counts, individual-case summaries, and omission-sensitivity ranges. Its optional \texttt{--plots} flag regenerates the anchor figures. Both scripts use the saved numerical evidence without rerunning inference. The additional CPU analyses, their settings, and checked source snapshot are supplied in the companion \nolinkurl{Point3_Extended_Analysis.zip}. Selected result tables are also included under \nolinkurl{extended_evidence/} in this project. The reconstruction exports reproduce all nine original condition hashes and metrics across the three illustrated landmarks. The recorded experiment source hash begins \texttt{145b9848b597}. The executed notebook bundle checksum begins \texttt{04096da1573e}. These identify different artifacts and are not interchangeable.
+Selection details and electronic reproduction entry points appear in Appendix~\ref{app:selection-method}.

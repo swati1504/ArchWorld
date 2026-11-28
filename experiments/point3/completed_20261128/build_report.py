@@ -11,7 +11,8 @@ if __name__ == '__main__':
                     ['bibtex','main'],
                     ['pdflatex','-interaction=nonstopmode','-halt-on-error','main.tex'],
                     ['pdflatex','-interaction=nonstopmode','-halt-on-error','main.tex']]:
-        completed = subprocess.run(command,cwd=REPORT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+        completed = subprocess.run(command,cwd=REPORT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                                   text=True,encoding='utf-8',errors='replace')
         if completed.returncode:
             raise RuntimeError(completed.stdout[-8000:])
     log = (REPORT/'main.log').read_text(encoding='utf-8',errors='replace')

@@ -31,6 +31,7 @@ sections/09_conclusion.tex         Combined conclusion (blank)
 sections/10_contributions.tex      Individual contributions
 appendices/qualitative.tex         Three verified reconstruction examples
 appendices/exploratory.tex         Full-landmark and association figures
+appendices/selection_method.tex    Self-contained original-40 and final-54 methods
 references.bib                     Shared bibliography
 
 The shared introduction, task, and reference intervention are carried over from
