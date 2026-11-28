@@ -14,4 +14,17 @@ The model weights remain frozen. Under the executed masked-mean configuration, o
  \qquad m=\sum_iM_i,
  \label{eq:structured-objective}
 \end{equation}
-where $A^l$ is the attention matrix computed by the reference hook and $H$ is the head count. We retain its attention conventions and objective scaling. An update is accepted only if the reference hook's monitored anchor-attention statistic increases. Otherwise the original tokens are restored. This acceptance statistic is an attention check, not a reconstruction-error check. Ground truth does not enter the update or the acceptance decision.
+where $A^l$ is the attention matrix computed by the reference hook and $H$ is the head count. Tokens are feature vectors associated with image patches and special model tokens. The binary mask $M_i$ is one for an anchor patch and zero otherwise, including special tokens. Token indices span all input views. The factor $M_iM_j$ retains attention only when both query $i$ and key $j$ belong to the anchor. Division by $Hm^2$ averages over heads and ordered anchor-token pairs. The fixed $10^5$ factor scales the objective and its gradient, not reconstruction accuracy.
+
+The hook forms queries and keys from the current activations using the frozen projection weights. With head dimension $d$, it computes
+\begin{equation}
+ A^l_{hij}=\frac{\exp(q_{hi}^{\mathsf T}k_{hj}/\sqrt d)}
+ {\sum_{t=1}^{N}\exp(q_{hi}^{\mathsf T}k_{ht}/\sqrt d)},
+\end{equation}
+where $N$ is the total number of tokens. The denominator includes all keys before the anchor mask is applied. The inherited VGGT hook reads the projections directly and omits the normal forward pass's query/key normalization and rotary position embeddings. We retain this convention because it defines the scale and direction of the reference intervention. The objective includes self and same-view pairs and does not require verified geometric correspondences. It should not be equated with a cross-view-only Pass-1 score.
+
+The implementation minimizes $-J_l$, giving the gradient-ascent update above. It makes one proposal at each of the 24 global layers, in forward-pass order. Gradients are taken with respect to activations, not learned model weights. Acceptance uses a separate monitored statistic
+\begin{equation}
+ B_l(T_l)=\frac{\sum_{h=1}^{H}\sum_{i,j}M_jA^l_{hij}}{m^2+10^{-8}}.
+\end{equation}
+Unlike $J_l$, this statistic includes all query tokens and anchor keys. The proposed tokens are retained only if $B_l$ increases. Otherwise the original tokens at that layer are restored. Empty anchor masks skip steering. This acceptance statistic is an attention check, not a reconstruction-error check. Ground truth does not enter the update or the acceptance decision.

@@ -1,0 +1,63 @@
+\section{Landmark Selection from Descriptors to the Frozen Cohort}
+\label{app:selection-method}
+This appendix specifies the construction of the Point 3 cohort without requiring the selection notebook. All distances and choices below use the 317 eligible development landmarks. A landmark, rather than an image, is the sampling unit. Ground-truth reconstruction errors do not enter selection. Physical extent is benchmark metadata used to audit and select the development cohort, not a required input to the deployed strength rules.
+
+\subsection{Image descriptors and landmark summaries}
+Every original photograph is encoded with the initial VGGT-1B image encoder, a ViT-L/14 loaded from the original checkpoint. The multi-view aggregation blocks and reconstruction heads are not run for this descriptor. An image is resized with its aspect ratio approximately preserved on a 14-pixel grid, placed on a 518-pixel square canvas, and normalized with the encoder's input normalization. Patch features are averaged with weights equal to the proportion of real image content in each patch, excluding padding from the pooled mean. Special tokens do not enter pooling. The resulting 1024-dimensional vector is normalized to unit Euclidean length.
+
+For landmark $s$, let $z_{sv}$ be this descriptor for original photograph $v$, and $n_s$ the original image count. The landmark summaries are the componentwise mean $\mu_s=n_s^{-1}\sum_v z_{sv}$ and population standard deviation $\sigma_s$. Thus variation here means variation between image descriptors, not the encoder's within-image patch variance. The selector validates image identities, archive completeness, dimensions, finite features, and stored summaries. It uses all original photographs for these summaries, not only the up-to-50 images later reconstructed.
+
+\subsection{Pairwise distances}
+For any raw distance matrix $D_f$, define $\mathcal N(D_f)$ by dividing all entries by the median of its positive off-diagonal distances among the 317 landmarks. Distances at most $10^{-12}$ are excluded from this scale estimate, and an all-zero family uses scale one. This puts descriptor families on comparable empirical scales. The normalized distances need not lie between zero and one.
+
+The appearance family averages separately normalized Euclidean distances between landmark means and standard deviations, then normalizes that average again
+\begin{equation}
+ D_{\rm app}=\mathcal N\left(\tfrac12\left[\mathcal N(\{\|\mu_s-\mu_t\|_2\}_{s,t})+
+ \mathcal N(\{\|\sigma_s-\sigma_t\|_2\}_{s,t})\right]\right).
+\end{equation}
+The categorical raw distance is the fraction of the three fields building type, region, and supplied anchor that differ between two landmarks. Its normalized form is $D_{\rm cat}$. Missing supplied anchors are treated as an explicit category. The extent raw distance is $|\log(1+e_s)-\log(1+e_t)|$, where $e_s$ is physical extent in metres, giving normalized family $D_{\rm size}$.
+
+The photo-collection vector has eight components. These are log-one-plus image count, duplicate-content fraction, log-one-plus median, 10th-percentile and 90th-percentile megapixels, portrait fraction, and the mean and standard deviation of log width-to-height ratio. Duplicate content is identified by identical file-content hashes. Each component is standardized by its development mean and population standard deviation, using scale one for a constant component. Euclidean distance between standardized vectors, divided by $\sqrt{8}$ and then median-normalized, gives $D_{\rm photos}$. The final composite distance is
+\begin{equation}
+ D(s,t)=\tfrac14\big[D_{\rm app}(s,t)+D_{\rm cat}(s,t)+D_{\rm size}(s,t)+D_{\rm photos}(s,t)\big].
+\end{equation}
+The same cached matrices serve selection and coverage evaluation. The two-dimensional plots are projections for display only. They do not supply the distances for optimization or the later appearance-neighbor selector.
+
+\subsection{How the original 40 were chosen}
+The executed version 0.1.0 notebook searches sizes 9, 12, 17, 24, 33, 45, 63, 87, 120, 165, 229, and 316, then refines with 37, 40, 44, 48, 52, 56, and 59. At each size it uses four optimization starts and compares with 1000 random subsets having the same building-type counts. Optimized candidates include every building type and region. Integer type counts approximate the development proportions while retaining at least one of each type. Anchor proportions enter the score, but this historical stage does not require every anchor label.
+
+For subset $S$, each unselected landmark contributes its nearest-selected distance. The score $Q(S)$ in Equation~\ref{eq:structured-subset} combines average and tail coverage with categorical and numerical balance. A proposed local swap replaces one selected landmark by an unselected landmark of the same building type and is retained only if it preserves constraints and lowers the score. This is a heuristic search, not exhaustive optimization over all possible 40-landmark sets.
+
+Let $L_k$ be one half of the sum of mean and 95th-percentile coverage distance for the optimized candidate at size $k$. A nonincreasing isotonic fit $\widehat L_k$ removes upward fluctuations across increasing sizes. With $k_{\min}$ and $k_{\max}$ denoting the evaluated endpoints, define
+\begin{equation}
+ E_k=\frac{\widehat L_{k_{\min}}-\widehat L_k}{\widehat L_{k_{\min}}-\widehat L_{k_{\max}}}
+ -\frac{k-k_{\min}}{k_{\max}-k_{\min}}.
+\end{equation}
+The interior size maximizing $E_k$ is selected when its prominence is at least 0.05. Otherwise the procedure falls back to the full eligible pool. The executed curve selects 40. At that size, 16 candidate subsets receive up to 256 local swap attempts each, and the candidate with the lowest $Q$ is frozen. The prominence threshold measures curvature of the normalized coverage curve, not a 95\% coverage guarantee.
+
+\begin{center}
+\begin{minipage}{0.8\textwidth}
+\captionof{table}{Original-40 descriptor diagnostics and medians of random subsets with matching building-type counts. Smaller is better. These are descriptive comparisons in the same representation used for optimization, not independent validation.}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Quantity & Original 40 & Random median\\
+\midrule
+Mean nearest-selected distance & 0.5107 & 0.5530\\
+95th-percentile nearest-selected distance & 0.6932 & 0.8009\\
+Region total variation & 0.0518 & 0.1440\\
+Anchor total variation & 0.1276 & 0.1999\\
+Combined score $Q$ & 0.4406 & 0.5089\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\subsection{Why the final set contains 54}
+The original 40 cover 10,544 source photograph identities but omit 13 named supplied-anchor labels and the missing-label category. The final version 0.4.0 repair freezes those identities and exhaustively scores all 336 feasible combinations containing one addition for each absent category. The best repair yields 54 landmarks and 14,333 source photographs. Rare anchors are intentionally represented, so the final anchor distribution can be less proportional even while anchor coverage improves. The repair is exhaustive only over these constrained additions. It does not prove that 54 is globally optimal or that the cohort is a random sample of ArchWorld.
+
+The final cohort is split by the metadata-only procedure in Section~\ref{sec:structured-data}. Numerical coverage audits assess the selected representation. They do not certify geometric difficulty, semantic mask correctness, or population-wide reconstruction performance. The archived original notebook, frozen identities, final repair source, and descriptor-distance audits accompany the submission. Version 0.4.0 is not presented as the source that originally selected the 40.
+
+\subsection{Electronic evidence and reproduction}
+The script \nolinkurl{reproduce_results.py} checks sample identities, calibration-only choices, counts, shared controls, and aggregate tables without a GPU. Its optional \texttt{--plots} flag regenerates the original result figures. The script \nolinkurl{anchor_analysis/analyze_by_anchor.py} verifies labels against the frozen plan and regenerates anchor tables, win/tie/loss counts, and omission sensitivity. Its optional \texttt{--plots} flag regenerates anchor figures. Selected extended-analysis tables are under \nolinkurl{extended_evidence/}. The repository's completed-work package also includes the analysis sources and original-40 notebook. The experiment source hash begins \texttt{145b9848b597}, while the executed notebook-bundle checksum begins \texttt{04096da1573e}. These identify different artifacts. Reproduction checks saved calculations, not a fresh GPU replication or a semantic validation of every segmentation mask.
+\clearpage

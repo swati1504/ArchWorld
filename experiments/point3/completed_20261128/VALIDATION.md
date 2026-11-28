@@ -12,3 +12,25 @@ Verified on November 28, 2026 before opening the completed-work PR.
 - Relative Markdown links, Python source syntax, credential-pattern screening, file sizes, and Git whitespace were checked.
 
 No model inference, GPU runs, or new reconstruction outcomes were generated during this packaging.
+
+## Standalone-report revision on November 28
+
+The expanded report has 22 pages. It now explains the original-40 search and elbow,
+the four descriptor distances, the fixed-40 repair to 54, the calibration split,
+the attention objective and distinct acceptance statistic, normalization of the
+Chamfer score, H1/H2/H3 calculations, job accounting, and statistical diagnostics.
+The original 19-page build above is the historical pre-expansion validation.
+
+Methods were checked against the archived original-40 notebook and selection
+provenance, the selector and encoder sources, the VGGT attention hook and strength
+controller, the shared54 protocol and worker, and the saved analysis scripts.
+In particular, acceptance includes all queries to anchor keys, while the executed
+masked-mean gradient objective retains anchor queries and anchor keys. These two
+statistics are now explicitly distinguished.
+
+The revised build has no undefined references/citations, overfull boxes, visible
+colons, or visible semicolons. PDF pages were rendered and inspected. Numerical
+evidence, generated result tables, plots, and model code are unchanged. The
+immutable manifest changes only the intentionally revised PDF fingerprint.
+Other team members' sections and the combined abstract/discussion/conclusion
+remain empty by request. The live Overleaf project is not modified by this build.

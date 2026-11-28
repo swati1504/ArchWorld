@@ -4,6 +4,8 @@
 \paragraph{Paired uncertainty.}
 We resample the 36 confirmation landmarks as paired units, retaining each landmark's method and reference scores together. With 100,000 bootstrap replicates and seed 20261126, all six pointwise 95\% percentile intervals for mean differences include zero (Table~\ref{tab:bootstrap}). None of six exact two-sided win/loss sign tests survives Holm correction. Tied pairs are excluded from those tests. These findings do not establish equivalence. Resampling this deliberately selected cohort describes uncertainty conditional on its composition and does not certify coverage for the 396-landmark population.
 
+Each bootstrap replicate samples 36 landmark identities with replacement and recomputes the mean paired difference. Its 2.5th and 97.5th percentiles form the interval. The six comparisons are three hypotheses against each of original VGGT and the scalar. An exact sign test asks whether wins among non-tied pairs depart from a binomial probability of one half. Holm adjustment controls family-wise error across the six tests. Wins, ties, and losses refer to lower, exactly equal, and higher saved error, respectively. An interval spanning zero indicates that the data do not resolve the sign of the mean effect under this resampling procedure, rather than proving no effect.
+
 \begin{table*}[t]
 \caption{Paired mean differences and bootstrap uncertainty on 36 confirmation landmarks. Negative favors the structured rule. W/T/L denotes improved/tied/worsened landmarks. Intervals are pointwise, not simultaneous. Every interval includes zero.}
 \label{tab:bootstrap}
@@ -23,6 +25,15 @@ H1's scalar-relative advantage survives every single-landmark omission, but the 
 
 \paragraph{Exploratory feature search.}
 We examine 28 primary continuous-feature associations using Spearman rank correlations and 18 categorical associations using rank-based permutation omnibus tests. Features include physical extent, variable strength coefficients, relative update magnitude, executed anchor, region, and building type. The 46 tests are pooled for Benjamini--Hochberg and Holm correction. None survives either global correction at 0.05. The smallest global BH $q$ is 0.09476. These analyses use the already-frozen confirmation outputs and do not fit a new selection rule.
+
+Spearman correlation is the correlation of feature and outcome ranks, assigning average ranks to ties. Its primary outcome here is the absolute paired error difference. H1 has five tested features, namely extent, minimum and maximum applied coefficient, their ratio, and the scalar's mean relative update. H2 adds its own mean relative update to these five. H3 uses extent and the mean relative updates of H3 and the scalar. Thus $(5+6+3)\times2$ references give 28 tests. Coefficient extrema are taken across all recorded layers and views for a landmark. The relative-update diagnostic is
+\begin{equation}
+ r_s=\frac1{24}\sum_{l=0}^{23}
+ \frac{\|\Delta T_{s,l}[M]\|_2}{\max(\|T_{s,l}[M]\|_2,10^{-8})},
+\end{equation}
+where a rejected update contributes zero. It is a mean of activation-norm ratios, not a cumulative change or a physical displacement.
+
+The categorical tests cross three fields (anchor, region, and building type), three hypotheses, and two references. They rank $\log(C_h/C_r)$ and measure the fraction of centered rank variation between categories. Singleton categories are retained without merging labels. Both test families use 49,999 permutations and compute $p=(1+b)/50{,}000$, where $b$ counts null statistics at least as extreme as observed. Continuous tests permute outcome ranks and use two-sided absolute correlation. Categorical tests jointly permute landmark outcome vectors, preserving dependence between methods. Benjamini--Hochberg (BH) adjusts for false discoveries across the search, while Holm adjusts for any false rejection in the family. The reported global $q$ values are BH-adjusted values across all 46 tests, not probabilities that a particular explanation is correct. These tests assume exchangeability under the null and do not convert the selected cohort into a random benchmark sample. Correlation intervals use 4000 paired bootstrap resamples.
 
 The strongest categorical pattern is region for H1 relative to the scalar (raw $p=0.00206$, global $q=0.09476$). It passes correction within the smaller 18-test categorical family ($q=0.03708$), but not across the combined search. The corresponding original-model comparison has $p=0.41068$. North America has four scalar-relative wins from four landmarks and South Asia five from five. These small, overlapping geographic and architectural groups cannot identify a causal regional effect.
 

@@ -57,12 +57,12 @@ def verify_snapshot():
         assert hashlib.sha256(figure.read_bytes()).hexdigest() == summary[h]['figure_sha256']
     from pypdf import PdfReader
     reader = PdfReader(ROOT/'report/main.pdf')
-    assert len(reader.pages) == 19
+    assert len(reader.pages) == 22
     assert all(':' not in p.extract_text() and ';' not in p.extract_text() for p in reader.pages)
     for name in ['04_baseline_evaluation','05_pass1_signals','06_adaptive_selection','08_discussion','09_conclusion']:
         lines = (ROOT/'report/sections'/(name+'.tex')).read_text(encoding='utf-8').splitlines()
         assert not any(line.strip() and not line.lstrip().startswith('%') for line in lines), name
-    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, and 19-page PDF.', flush=True)
+    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, and 22-page PDF.', flush=True)
 
 
 def same_csv(expected, actual):
