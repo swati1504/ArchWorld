@@ -82,3 +82,10 @@ Interventions Regress is one paragraph. Uncertainty, takeaway, and limitations
 share one closing section. Oracle numbers and exploratory selection are confined
 to the appendix. Reduced blank placeholder spacing preserves four main pages
 and 11 total pages without changing other contributors' empty sections.
+
+Section 7.7 was modestly expanded to explain the attention/geometry mismatch,
+update magnitude and direction, mask correspondence, view allocation, and
+calibration transfer. It remains one paragraph and distinguishes observed
+diagnostics from causal hypotheses. Removed manual blank spacing keeps the
+report at four main pages and 11 total pages. Build and rendered-page checks
+passed, with numerical evidence unchanged.
