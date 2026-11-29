@@ -59,3 +59,13 @@ in the appendix.
 The PDF built without undefined references/citations, overfull boxes, visible
 colons, or semicolons. All 11 rendered pages were inspected. Saved numerical
 evidence is unchanged. Other contributors' sections remain empty as requested.
+
+## Limited closing section
+
+After Anchor-Group Findings, the main text now has only one short Interpretation
+and Limitations section. It retains failure concentration, attention-acceptance
+limitations, uncertainty, and scope. Bootstrap details, hindsight oracles, and
+retrospective selectors are in the appendix, with the qualitative selection rule
+beside its figures. The report remains 11 pages but the main text is four pages,
+followed by seven supporting pages. Build checks passed and the changed pages
+were rendered and inspected. Results and numerical evidence are unchanged.

@@ -1,5 +1,12 @@
 \section{Statistical Analysis Details}
 \label{app:analysis-details}
+We resample the 36 landmarks as paired units 100,000 times with seed 20261126. The 2.5th and 97.5th percentiles of mean differences give the intervals below. Exact two-sided sign tests compare non-tied wins with probability one half and apply Holm correction across six comparisons. H1 and H3 retain their scalar-relative mean advantage after every single-landmark omission. H1's original-model comparison changes sign when Pal\'acio Nereu Ramos is omitted. All landmarks remain in the primary results.
+\begin{center}
+\captionof{table}{Mean paired differences and pointwise 95\% bootstrap intervals. Negative favors the rule. W/T/L denotes improved/tied/worsened cases. Every interval includes zero.}
+\label{tab:bootstrap}
+\input{generated/bootstrap_table}
+\end{center}
+
 The 28 continuous tests cross two references with five H1 features, six H2 features, and three H3 features. H1 uses extent, minimum and maximum coefficient, their ratio, and the scalar's mean relative update. H2 adds its own mean relative update. H3 uses extent and its own and the scalar's mean relative updates. Coefficient extrema span all layers and views. Relative update is the mean over 24 layers of anchor-masked update norm divided by activation norm, with denominator floored at $10^{-8}$ and zero contribution for rejected steps. It is not cumulative displacement.
 
 Spearman correlations use average ranks for ties and signed paired error differences. The 18 categorical tests cross anchor, region, and building type with three methods and two references. They measure the fraction of centered rank variation in $\log(C_h/C_r)$ explained by categories, retaining singletons.
@@ -8,10 +15,26 @@ Both families use 49,999 permutations with $p=(1+b)/50{,}000$, where $b$ counts 
 
 Accepted-layer counts and clipping counts are constant. H1's relative update is essentially fixed at 0.02, and view counts are almost constant. These do not enter the continuous search. Original error versus improvement shares an error term algebraically and is not treated as an independent predictor. Full tests, sensitivity checks, and diagnostics remain in the accompanying electronic tables.
 
+No association survives global correction at 0.05. The strongest is region for H1 versus scalar (raw $p=0.00206$, BH $q=0.09476$). Its original-model comparison has $p=0.41068$. The H3 update-magnitude ($\rho=0.445$) and H2 coefficient-spread ($\rho=-0.411$) associations also fail correction.
+\clearpage
+
 \section{Complete Anchor-Group Results}
 \label{app:anchor-results}
 Each entry is the percentage change in the group's mean whole-landmark normalized Chamfer error. Negative is better. The upper rows contain repeated groups and the lower rows single landmarks. These post-hoc comparisons describe this cohort, not causal anchor effects.
 \begin{center}
 \input{anchor_analysis/all_anchors_table}
 \end{center}
+
+\section{Supplementary Selection Analyses}
+\label{sec:complete-selection}
+\paragraph{Hindsight potential.}
+Choosing the lowest recorded error for each landmark gives mean 13.3201 among scalar/H1/H2/H3, or 12.8996 when original VGGT is included. Choosing only between H1 and original gives 13.1615. These ground-truth oracles describe available gains, not achieved selectors or a five-strength sweep.
+
+\paragraph{Retrospective selectors.}
+Anchor-, building-type-, and region-based rules select the lowest calibration mean among frozen scalar/H1/H2/H3 candidates when a category has at least two examples, otherwise using the best global calibration candidate, H3. Direct support covers 17, 24, and 36 confirmation landmarks. A fourth rule chooses the best method among the three nearest calibration landmarks in the full appearance distance, without tuning the neighbor count. All rules score all 36 landmarks. Their means are 14.2396, 14.1574, 14.5274, and 14.4054, respectively. Each improves the scalar, but none beats H1 or original VGGT.
+
+These analyses were motivated after viewing confirmation outcomes and are not a new blinded evaluation. The input score tables lack original-VGGT calibration errors, preventing learned abstention. Appearance descriptors also use different images from reconstruction. No reliable selector is established.
+
+\paragraph{Matched-strength H2 check.}
+H3 supplies scalar-100 predictions for two statues and one column. H2 at base 100 is worse on all three, increasing their mean from 16.6961 to 19.6134 (+17.47\%). This demonstrates that view weighting can hurt at equal base strength, but does not estimate the full-cohort effect.
 \clearpage
