@@ -230,13 +230,13 @@ def plot(detail, anchors, groups):
                             color='white' if abs(v) > .64*limit else '#172a35')
         fig.suptitle(title, x=.53, y=.98, fontsize=12, fontweight='bold')
         fig.text(.53, .91 if height < 5 else .94,
-                 'Change in group mean normalized Chamfer error, lower is better', ha='center', fontsize=9)
+                 'Change in group mean normalized Chamfer error; lower is better', ha='center', fontsize=9)
         cax = fig.add_axes([.35, .105 if height < 5 else .07, .52, .025 if height < 5 else .015])
         cb = fig.colorbar(im, cax=cax, orientation='horizontal', ticks=[-limit, 0, limit])
         cb.ax.set_xticklabels([f'{-limit:.0f}%', '0%', f'+{limit:.0f}%'])
         cb.outline.set_visible(False)
-        foot = ('Exploratory results. 19 landmarks in six groups. The other 17 groups each contain one landmark.'
-                if height < 5 else 'Exploratory results. each row is one landmark, not evidence of an anchor-wide effect.')
+        foot = ('Exploratory: 19 landmarks in six groups. The other 17 groups each contain one landmark.'
+                if height < 5 else 'Exploratory: each row is one landmark, not evidence of an anchor-wide effect.')
         fig.text(.53, .015, foot, ha='center', fontsize=8, color='#46545e')
         for ext in ['pdf', 'png']:
             fig.savefig(ROOT / (name+'.'+ext), dpi=180)

@@ -4,16 +4,19 @@ H1, H2, and H3 have completed the same 54-landmark study, using 18 calibration
 and 36 internal confirmation landmarks. This package supersedes the November 16
 H1/H2 milestone snapshot. It publishes Anastasios Gerasis's completed experiments,
 later CPU analyses, verified reconstruction examples, and the shared final-report
-template. It adds no model runs and changes no model or evaluation implementation.
+report. It adds no model runs and changes no model or evaluation implementation.
 
-The report template deliberately leaves Eric's and Swati's sections, the abstract,
-and the combined discussion/conclusion empty for team integration. It is not a claim
-that the combined team submission or full-benchmark evaluation is finished.
+The 29 November update integrates the latest team report supplied through Overleaf,
+preserves Eric's and Swati's sections, and completes the discussion and conclusion.
+The 13-page report includes reconstruction examples and the scalar-relative
+uncertainty plot in the main text, with no appendices. This is not a claim of
+full-benchmark evaluation.
 
 ## Read the results
 
-- [Final-report template PDF](report/main.pdf) and [editable LaTeX](report/main.tex)
+- [Final-report PDF](report/main.pdf), [editable LaTeX](report/main.tex), and [Overleaf ZIP](delivery/AdaptiveAttend_Overleaf.zip)
 - [Extended effects, anchor groups, and correlations](analysis/Analysis.md)
+- [Executed results notebook](notebooks/Point3_Results_Analysis.ipynb) and [HTML export](notebooks/Point3_Results_Analysis.html)
 - [Additional findings and failure-case interpretation](FINDINGS.md)
 - [Per-landmark errors for all three hypotheses](report/evidence/paired_hypotheses.csv)
 - [Calibration-only group and appearance selectors](selection_audit/READ_ME.txt)
@@ -70,6 +73,17 @@ Individual analysis entry points remain available under `analysis/`, `findings/`
 and `selection_audit/`. Running them directly writes derived outputs beside their
 scripts. The package verifier is preferred for a read-only review.
 
+The executed notebook embeds the same 23 evidence files used by the report and runs
+on a CPU without Drive access. It is the November 25 descriptive analysis; the later
+bootstrap and correlation analyses are under `analysis/`. Its builder uses the
+packaged `report/evidence` directory and additionally requires `nbformat`. Opening
+and running the notebook requires Jupyter/IPython. The saved HTML is viewable offline.
+
+`qualitative/export_geometry.py` contains the verified geometry export procedure.
+The adjacent Colab notebook and `prepare_and_export.py` preserve the original
+Drive-based launcher and expect the retained source bundle, checkpoints, masks,
+and an L4 runtime. They are archival reproduction tools, not part of CPU verification.
+
 To compile the paper or produce an Overleaf ZIP, install a LaTeX distribution with
 `acmart`, then run
 
@@ -77,9 +91,8 @@ To compile the paper or produce an Overleaf ZIP, install a LaTeX distribution wi
 python experiments/point3/completed_20261128/build_report.py
 ```
 
-The current PDF contains no visible colons or semicolons, following the author's
-formatting preference. LaTeX keys, URLs, and source-code syntax retain required
-punctuation. Importing the generated ZIP creates an Overleaf project, not a shared
+The latest team text and its punctuation are preserved from the supplied Overleaf
+archive. Importing the generated ZIP creates an Overleaf project, not a shared
 editing link. Sharing remains a separate action for the project owner.
 
 ## Scope and provenance
@@ -106,6 +119,8 @@ editing link. Sharing remains a separate action for the project owner.
 - [Original report-delivery validation](provenance/delivered_report_validation.json)
   describes the earlier Overleaf ZIP. The package's current immutable files are
   covered separately by [immutable_sha256.json](provenance/immutable_sha256.json).
+- [Final delivery provenance](provenance/final_delivery_20261129.json) records the
+  supplied archive, preserved team sections, final PDF/ZIP fingerprints, and Drive links.
 
 ## Ownership
 

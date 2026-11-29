@@ -1,5 +1,36 @@
 # Validation record
 
+The entries below describe successive historical report editions. The current
+edition is the combined 13-page report dated November 29, with no appendices.
+
+## Combined final delivery on November 29
+
+- Integrated the latest supplied Overleaf archive. Eric's two sections and Swati's
+  section are byte-identical to that archive. Discussion and conclusion are filled.
+- The 13-page report has no appendices. All three verified reconstruction examples
+  and the scalar-relative uncertainty plot are in the main text. The repository
+  URL is included in the introduction.
+- Full CPU reproduction passed for all 30 analysis CSV tables and core JSON
+  summaries. The new plot's three means match the 36 paired landmark records.
+- Verified 145 archived evidence/figure fingerprints, the selection lineage, all
+  nine reconstruction verification records, and the exact delivered PDF/ZIP hashes.
+  Existing numerical evidence hashes are unchanged.
+- Restored the archived subset-table script's LF line endings to match its original
+  evidence checksum. No calculation or result changed.
+- Exported the staged Git tree to a fresh directory, ran its standalone verifier,
+  and compiled the report. Extracted text matched on all 13 pages. No unresolved
+  references/citations or overfull boxes were reported by the build.
+- Added the previously delivered analysis notebook and HTML. Its 23 embedded
+  evidence files match the final report and its saved outputs contain no errors.
+  Added the original geometry export scripts and Colab notebook.
+- Checked added Python syntax, GitHub file-size limits, and credential patterns.
+  Imported team-source whitespace was preserved.
+- Updated the existing Drive PDF and ZIP in place and verified the returned file
+  IDs and byte sizes. The delivery provenance records their links and hashes.
+
+No new inference, GPU runs, reconstruction outcomes, or changes to the model and
+evaluation implementation were made. The records below are historical editions.
+
 Verified on November 28, 2026 before opening the completed-work PR.
 
 - The full CPU verifier regenerated 30 CSV analysis tables and core JSON summaries in a temporary copy and matched the saved results.

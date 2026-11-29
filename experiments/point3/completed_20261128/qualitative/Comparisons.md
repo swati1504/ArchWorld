@@ -16,7 +16,7 @@ Lower normalized Chamfer error (`CD_norm`) is better. Each landmark uses the sam
 
 The score measures **the whole landmark**, not only the facade, railing, statue, or boxed detail. The anchor is the region used to steer the network. A visual crop alone does not establish a separate numerical improvement for that region.
 
-[View the verified figures in the report appendix](../report/main.pdf).
+[View the verified figures in the main report](../report/main.pdf).
 
 ## Verified figures
 

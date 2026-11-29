@@ -1,4 +1,4 @@
-**AdaptiveAttend Point 3:** [Completed H1/H2/H3 results, final-report template, figures, and CPU reproduction](experiments/point3/completed_20261128/README.md).
+**AdaptiveAttend Point 3:** [Completed H1/H2/H3 results, combined final report, figures, and CPU reproduction](experiments/point3/completed_20261128/README.md).
 
 [Historical H1/H2 milestone](experiments/point3/completed_20261116/README.md).
 
