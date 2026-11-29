@@ -28,7 +28,8 @@ sections/09_conclusion.tex         Combined conclusion
 sections/10_contributions.tex      Individual contributions
 references.bib                     Shared bibliography
 
-The latest team text is preserved. Discussion and conclusion are complete.
+The latest team report is integrated. The final review corrects factual wording
+throughout with the author's approval. Discussion and conclusion are complete.
 The report has no appendices. Reconstruction examples are in the main text.
 Detailed numerical evidence remains in the source package for reproducibility.
 The text and all figures use relative paths and require no local data downloads.

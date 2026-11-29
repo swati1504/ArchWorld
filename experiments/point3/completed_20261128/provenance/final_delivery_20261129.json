@@ -3,14 +3,9 @@
   "source_archive_sha256": "c94c5a124dc124b6c6ddd117a9157713aaa6776d5ea42d6eda7e3bf145674b00",
   "pdf_pages": 13,
   "appendices": false,
-  "preserved_team_sections_sha256": {
-    "sections/04_baseline_evaluation.tex": "953bd68795c6f14f4dce484e7f6664032b1a210008d78a4e6fa5bc092e5f878d",
-    "sections/05_pass1_signals.tex": "d223e4a203c0a77c3ad8cebdec3b5d67bac3fb0f47310a13f27b50176ac8dee5",
-    "sections/06_adaptive_selection.tex": "f2f97e5ddb879752e94c3c5fc3be131e8b7e5945cc564774857306df1590a857"
-  },
   "files_sha256": {
-    "report/main.pdf": "502fab85e269e17c251d57708b67305526a72947d2b4413b120e6d1897c871f8",
-    "delivery/AdaptiveAttend_Overleaf.zip": "ecb476aac0f29ee1dc9e1f88598f2270bb45d6462c562ce8df0e6ccad71e7c21"
+    "report/main.pdf": "258130b8091eb522b49e90da71fbcc34ad48a9171f4e264abb10cffa8b3c6754",
+    "delivery/AdaptiveAttend_Overleaf.zip": "abe486ed7fe65c44545e99ebd90cdb6536cd5b137daa6c6aa48b8e60b0e9c955"
   },
   "drive_pdf": "https://drive.google.com/file/d/1MSH3_zPgvBYb52i1jVf7RVVXAWjMkhey/view",
   "drive_overleaf_zip": "https://drive.google.com/file/d/1qvn6kNIedmT9wvLE7nxctwU-LdksbBnM/view",
@@ -24,5 +19,32 @@
     "report/figures/paired_effects.pdf",
     "report/main.pdf"
   ],
-  "note": "Derived PDFs are updated from the supplied team archive or rebuilt final report. Existing numerical evidence hashes are unchanged. New scalar calibration evidence and uncertainty figures are added."
+  "note": "Derived PDFs are updated from the supplied team archive or rebuilt final report. Existing numerical evidence hashes are unchanged. New scalar calibration evidence and uncertainty figures are added.",
+  "original_team_sections_sha256": {
+    "sections/04_baseline_evaluation.tex": "953bd68795c6f14f4dce484e7f6664032b1a210008d78a4e6fa5bc092e5f878d",
+    "sections/05_pass1_signals.tex": "d223e4a203c0a77c3ad8cebdec3b5d67bac3fb0f47310a13f27b50176ac8dee5",
+    "sections/06_adaptive_selection.tex": "f2f97e5ddb879752e94c3c5fc3be131e8b7e5945cc564774857306df1590a857"
+  },
+  "reviewed_team_sections_sha256": {
+    "sections/04_baseline_evaluation.tex": "329faebdede5525e847f780913e502ec712ed88e40e34c2899fb999fe0cd1acd",
+    "sections/05_pass1_signals.tex": "c9b6d260b732b34f9092ab7e8f930a82d2c8c0ddcc5e9e54164de85fee25e2c2",
+    "sections/06_adaptive_selection.tex": "e0ee296d923b64b571e60191409efa4b4cd485ffa2aea3440213360365824cca"
+  },
+  "team_edit_authorization": "User explicitly approved factual corrections throughout on 2026-11-29 after prior preservation request.",
+  "final_editorial_review": {
+    "changed_source_files": [
+      "main.tex",
+      "sections/03_reference_intervention.tex",
+      "sections/04_baseline_evaluation.tex",
+      "sections/05_pass1_signals.tex",
+      "sections/06_adaptive_selection.tex",
+      "sections/07_structured_interventions.tex",
+      "sections/08_discussion.tex",
+      "sections/09_conclusion.tex",
+      "sections/10_contributions.tex"
+    ],
+    "pages": 13,
+    "layout": "All pages inspected; no overfull boxes or unresolved references/citations.",
+    "model_runs_added": 0
+  }
 }

@@ -3,6 +3,12 @@
 The entries below describe successive historical report editions. The current
 edition is the combined 13-page report dated November 29, with no appendices.
 
+The final editorial review subsequently corrected factual wording throughout with
+the user's approval. The earlier byte-identical team-section claim describes the
+pre-review edition. Current section hashes, corrected full-precision drift results,
+and review scope are recorded in [FINAL_REVIEW.md](FINAL_REVIEW.md) and the delivery
+provenance. The final PDF still has 13 pages and passed compilation and visual checks.
+
 ## Combined final delivery on November 29
 
 - Integrated the latest supplied Overleaf archive. Eric's two sections and Swati's
