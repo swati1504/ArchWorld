@@ -69,3 +69,9 @@ retrospective selectors are in the appendix, with the qualitative selection rule
 beside its figures. The report remains 11 pages but the main text is four pages,
 followed by seven supporting pages. Build checks passed and the changed pages
 were rendered and inspected. Results and numerical evidence are unchanged.
+
+The closing section was subsequently strengthened without adding pages. It now
+retains concrete H1 confidence intervals, the single-omission finding, all-method
+failure concentration, and the Heian-jingu/Nereu Ramos regression examples in
+the main text. Optional selectors and hindsight oracles remain in the appendix.
+The revised closing page was rendered and inspected after a clean build.
