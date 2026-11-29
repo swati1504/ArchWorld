@@ -8,27 +8,22 @@ This study constructs and audits a subset of 54 landmarks. It implements three s
 
 \subsection{Dataset Construction and Audit}
 \label{sec:structured-data}
-\subsubsection{Selecting whole landmarks}
-ArchWorld contains 396 landmarks. We select 54 landmarks from a frozen development pool of 317. The experimental cohort comprises 18 calibration landmarks and 36 internal confirmation landmarks. The primary evaluation uses the confirmation cohort with settings frozen from calibration. The 54-landmark set contains entire landmark identities. The number of photographs used in a reconstruction is determined separately.
+\subsubsection{From 317 eligible landmarks to 54}
+We select whole landmarks from a frozen development list of 317 within the 396-landmark ArchWorld benchmark. Selection uses image descriptors and metadata, without reconstruction errors.
 
-The 317 eligible identities are a pre-existing frozen development list, not a set chosen by reconstruction quality. Our selection has two stages. First, we search across subset sizes and select 40 using a coverage-curve elbow heuristic. At each size, candidates cover all nine building types and eight regions, with integer building-type counts approximating the development proportions. A local swap search minimizes the coverage-and-balance score below. We fit a nonincreasing curve to the average of mean and 95th-percentile nearest-selected distance. After normalizing size and coverage gain, the largest gain above the line between the endpoints defines the elbow. The executed search selects 40. This is a diminishing-returns heuristic, not a confidence level or a statistical guarantee of representativeness. Appendix~\ref{app:selection-method} specifies the distances, size grid, search, and diagnostics.
+First, we search for subsets covering all nine building types and eight regions, with approximately proportional building-type counts. Local swaps improve coverage and distribution balance. We compare several subset sizes and choose 40 at the coverage curve's elbow, where additional landmarks give diminishing gains. The elbow is the largest normalized coverage gain above the line joining the curve's endpoints. It is a heuristic choice, not a statistical guarantee of representativeness.
 
-Second, we retain these exact 40 and add one example for each of their 13 missing named anchor labels and their missing-label category. Because each landmark has one supplied anchor label, 14 additions are the minimum needed to cover these categories while retaining the original 40. This constraint does not establish 54 as an optimal sample size.
+These 40 omit 13 named anchor categories and the missing-label category. We retain all 40 and add one landmark for each missing category. Among the 336 possible combinations, we choose the lowest-scoring set of 54. Fourteen is the minimum number of additions under this constraint, not a globally optimal sample size.
 
-Among the 336 feasible combinations of additions, we choose the set $S$ minimizing
+Both stages use
 \begin{equation}
  Q(S)=0.35\bar d_S+0.35d_{95,S}
        +0.15\overline{\mathrm{TV}}_S+0.15\overline{\mathrm{KS}}_S.
  \label{eq:structured-subset}
 \end{equation}
-For each unselected landmark $x$, $d_S(x)=\min_{s\in S}D(x,s)$ is the distance to its nearest selected landmark. Here $\bar d_S$ and $d_{95,S}$ are the mean and 95th percentile of those distances. They are evaluated on 277 unselected landmarks for the original 40 and 263 for the final 54, excluding selected landmarks' zero self-distances. The composite distance $D$ equally weights four normalized descriptor families. These comprise full-image VGGT feature means and variation, categorical metadata (building type, region, and anchor), physical extent, and photo-collection properties (image count, duplicates, resolution, and aspect ratio). Normalization uses development landmarks only. The same saved descriptor distances are used for selection and its coverage audit.
+Here $d_S(x)=\min_{s\in S}D(x,s)$ is each unselected landmark's distance to its nearest selected landmark, and $\bar d_S$ and $d_{95,S}$ summarize its mean and 95th percentile. Selected landmarks' zero self-distances are excluded. $D$ equally combines four normalized families, namely VGGT image-feature means and variation, categorical metadata, physical extent, and photo-collection properties. Appendix~\ref{app:selection-method} defines their distances and the search details.
 
-The categorical penalty averages total variation over building type, region, and supplied anchor. The numeric penalty averages the Kolmogorov--Smirnov distance over extent, image count, duplicate fraction, and median megapixels. These distances are
-\begin{equation}
-\mathrm{TV}(p,q)=\tfrac12\sum_k|p_k-q_k|,\qquad
-\mathrm{KS}(F,G)=\sup_t|F(t)-G(t)|.
-\end{equation}
-In these expressions, $p$ and $q$ are subset and development category proportions and $F$ and $G$ are their empirical cumulative distributions for a numeric feature. TV measures category-proportion mismatch and KS the largest cumulative-distribution mismatch. Bars in Equation~\ref{eq:structured-subset} denote averages across the listed fields. The coefficients are design weights, not learned parameters. Neither selection stage uses reconstruction errors. Approximate building-type counts constrain the original-40 search, whereas the final fixed-base repair enforces anchor coverage without proportional category quotas.
+Total variation (TV) measures category-proportion differences, averaged over building type, region, and anchor. Kolmogorov--Smirnov (KS) distance measures the largest cumulative-distribution difference, averaged over extent, image count, duplicate fraction, and median megapixels. The score weights are fixed design choices. All normalization uses the 317 development landmarks. The final expansion prioritizes missing anchors without enforcing proportional quotas.
 
 \begin{table}[t]
 \caption{Distribution gaps for the selected 54 landmarks. Lower is closer. The full-benchmark column is a post-selection metadata audit. Dashes indicate unavailable full-benchmark photo descriptors.}
@@ -49,27 +44,25 @@ Median megapixels / KS & 0.0721 & ---\\
 \end{tabular}
 \end{table}
 
-\subsubsection{What the audit establishes}
-The subset covers all nine building types, eight regions, and 25 supplied anchor-label categories in the training partition, including missing labels. Gate and spire occur outside this subset, giving 27 supplied-label categories across the full benchmark. Region proportions are close to the reference populations, while anchor proportions differ more because rare labels were deliberately included (Table~\ref{tab:structured-subset}). For example, windows account for 7.41\% of the subset but 13.56\% of the training landmarks.
+\subsubsection{Coverage and its limits}
+The final 54 cover all nine building types, eight regions, and 25 supplied anchor categories, including missing labels. Across the 263 unselected development landmarks, nearest-selected distance has mean 0.50175 and 95th percentile 0.69028. Region proportions remain close to the development pool (TV 0.0331), while deliberate inclusion of rare anchors increases anchor imbalance (TV 0.2017). Table~\ref{tab:structured-subset} also audits metadata against the full benchmark.
 
-The nearest-selected distance on unselected training landmarks has mean 0.50175 and 95th percentile 0.69028 in normalized descriptor units. These quantities measure coverage in the chosen representation. They are not percentages of representativeness or evidence of reconstruction accuracy. They do not certify viewpoint coverage, blur, exposure quality, or unbiased population estimates. Figure~\ref{fig:structured-selection} visualizes the saved distances without replacing them with two-dimensional distances for selection.
+Coverage is assessed using the same saved descriptors used for selection. It measures similarity in that representation, not reconstruction accuracy or a percentage of representativeness. The cohort is deliberately selected rather than randomly sampled, so population-wide generalization remains unproven. Figure~\ref{fig:structured-selection} visualizes the distances.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/selection_representations.pdf}
-\caption{Selection diagnostics inherited from the completed subset audit. Metric multidimensional scaling projects the appearance distance (left) and the composite distance (right). The original 40 and 14 additions are distinguished from the other 263 training landmarks. Selection used the original distances. Proximity in these two-dimensional projections is approximate. These are data-selection visualizations, not reconstruction results.}
-\Description{Two maps of 317 training landmarks distinguish the original forty, fourteen additions, and unselected landmarks, under appearance and composite distances.}
+\caption{Metric multidimensional scaling displays the appearance distance (left) and composite distance (right). The original 40 and 14 additions are shown against the other 263 development landmarks. Selection uses the full distances, not these approximate two-dimensional projections.}
+\Description{Two maps show the original forty, fourteen additions, and unselected development landmarks.}
 \label{fig:structured-selection}
 \end{figure*}
 
-\subsubsection{Calibration, confirmation, and image sampling}
-A metadata-only search over 512 candidate allocations, using seed 1729, freezes 18 calibration and 36 internal confirmation landmarks. For every anchor label with at least three examples, each allocation first samples two for calibration and retains at least one for confirmation. Remaining calibration slots are filled to favor region and building-type coverage, then lower summed TV for those two fields relative to the 54. The candidate with greatest combined category coverage and then lowest TV is retained, with sorted landmark identities breaking remaining ties. The 18/36 allocation is a study design choice, not a power-analysis result. Hyperparameters minimize mean calibration error and are frozen before confirmation. Calibration selects settings without updating model weights. Confirmation evaluates those frozen settings on different landmark identities.
+\subsubsection{Calibration, confirmation, and images}
+A metadata-only search over 512 allocations, with seed 1729, splits the 54 into 18 calibration and 36 confirmation landmarks. Anchor categories with at least three examples retain at least two for calibration and one for confirmation. The chosen allocation maximizes combined region/type coverage, then minimizes their summed TV relative to the 54. Calibration selects hyperparameters by mean reconstruction error. These settings are frozen before evaluating the separate confirmation landmarks. The 18/36 split is a design choice, not a power-analysis result.
 
-The selection audit records 14,333 source photographs across the 54 landmarks. Reconstruction uses seeded uniform sampling of up to 50 distinct registered images with matching depth and validity data per landmark. All eligible images are retained when fewer than 50 are available, with a minimum of two. Landmarks are neither padded nor replaced. The actual experiments use 2,622 images in total, including 1,776 confirmation images. Counts range from 19 to 50 across the full subset. The confirmation set includes the 26-view Bell Tower of Vank Cathedral and 35 landmarks with 50 views. Images are repeated measurements within a landmark, not independent evaluation samples.
+Selection descriptors use all 14,333 source photographs. Reconstruction separately samples up to 50 distinct registered images per landmark, uniformly with a fixed seed, requiring matching depth and validity data and retaining all eligible images when fewer are available. The runs use 2,622 images in total, including 1,776 confirmation images. Confirmation comprises 35 landmarks with 50 views and Bell Tower of Vank Cathedral with 26. Landmarks, not individual images, are the evaluation units.
 
-SAM 3 masks are prepared once and reused by all hypotheses. Supplied anchors are retained except for documented manual corrections, namely bridge for Forth Bridge and obelisk for Washington Monument, whose supplied altar label produced empty masks. The corrections retain the landmark split. The selection audit uses the original supplied labels. Numeric mask validation is complete, but semantic review of all saved overlays remains necessary before architectural claims.
-
-SAM 3 is the segmentation model used to locate the named anchor in each image. Its pixel masks are mapped to the reconstruction model's patch-token grid. These anchor masks determine the attention objective and are distinct from the validity masks used by the geometric evaluator. The original labels contain a missing category, while the executed masks use the corrected labels. Consequently, the 54-landmark set has 25 supplied-label categories but 24 executed anchor labels, of which 23 occur in confirmation. Dataset selection encodes all original photographs, while reconstruction uses the separately sampled registered views. The two image populations must not be conflated.
+SAM 3 segments the named anchor, and its pixel masks are mapped to patch tokens and reused across hypotheses. These differ from geometric evaluation's validity masks. We retain supplied anchors except for Forth Bridge (bridge) and Washington Monument (obelisk, replacing an altar label that produced empty masks). The split remains fixed. These corrections leave 24 executed anchor labels overall and 23 in confirmation, compared with 25 supplied categories used for selection. Numerical mask checks passed, but complete semantic overlay review remains outstanding.
 
 \subsection{Structured Intervention Rules}
 \label{sec:structured-rules}

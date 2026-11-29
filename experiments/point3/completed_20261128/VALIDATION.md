@@ -34,3 +34,12 @@ evidence, generated result tables, plots, and model code are unchanged. The
 immutable manifest changes only the intentionally revised PDF fingerprint.
 Other team members' sections and the combined abstract/discussion/conclusion
 remain empty by request. The live Overleaf project is not modified by this build.
+
+## Concise dataset-selection revision
+
+At the user's request, dataset-selection prose was shortened by approximately
+half, removing repetition and low-level detail while retaining the original-40
+elbow, final-54 repair, distance definitions, coverage limitations, and 18/36
+split. The appendix now fits on one page and the report has 21 pages. The rebuilt
+PDF passed the build checks and changed pages were visually inspected. Saved
+results, model code, and the numerical evidence remain unchanged.
