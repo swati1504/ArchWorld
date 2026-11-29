@@ -1,0 +1,29 @@
+\section{Methods}
+\label{app:selection-method}
+\label{app:analysis-details}
+\subsection{Dataset selection}
+Every original photograph is encoded with VGGT-1B's initial ViT-L/14 image encoder. Content-weighted pooling excludes padding and special tokens and yields a unit-normalized 1024-dimensional descriptor. Each landmark is summarized by its image-descriptor mean and standard deviation, using all original photographs rather than only reconstruction views.
+
+The composite distance equally averages four families. Appearance combines Euclidean distances between descriptor means and between standard deviations. Categorical distance is the fraction of building type, region, and anchor fields that differ. Size distance is the absolute difference in log-one-plus physical extent. Photo-collection distance is standardized Euclidean distance over eight entries, divided by $\sqrt{8}$. The entries are log-one-plus image count, duplicate fraction, log-one-plus median and 10th/90th-percentile megapixels, portrait fraction, and mean and standard deviation of log aspect ratio.
+
+Each family is divided by its median positive pairwise distance among the 317 development landmarks. Appearance's mean and standard-deviation distances are normalized separately before averaging, then normalized again. Collection standardization also uses development statistics. These distances are not bounded by one. Physical extent supports development-set selection, not deployed strength selection.
+
+The original size search spans 9 to 316, followed by local refinement. Four starts per size use swaps that preserve building-type counts and region coverage while lowering $Q$. A nonincreasing fit to the average of mean and 95th-percentile nearest-selected distance defines the coverage curve. After normalizing size and gain by their endpoint ranges, the largest gain above the endpoint-to-endpoint line selects the elbow if its prominence reaches 0.05. Otherwise the full pool is retained. The executed search selects 40, then freezes the best of 16 candidates with up to 256 swap attempts each.
+
+Against 1000 random subsets with matching building-type counts, the chosen 40 reduce mean nearest distance from random median 0.5530 to 0.5107, and the 95th percentile from 0.8009 to 0.6932. This is descriptive validation in the optimized representation. The original notebook, frozen identities, and exhaustive 336-combination repair to 54 are retained in the electronic supplement.
+
+\subsection{Statistical procedures}
+We bootstrap 36 paired landmark scores 100,000 times with seed 20261126. The 2.5th and 97.5th percentiles of mean differences form the intervals below. Exact two-sided sign tests compare non-tied wins with probability one half and use Holm correction across six comparisons.
+
+\begin{center}
+\captionof{table}{Mean paired differences and pointwise 95\% intervals. Negative favors the rule. W/T/L denotes improved/tied/worsened cases. Every interval includes zero.}
+\label{tab:bootstrap}
+\input{generated/bootstrap_table}
+\end{center}
+
+The 28 continuous tests cross two references with five H1, six H2, and three H3 features. H1 uses extent, coefficient minimum, maximum and their ratio, and the scalar's mean relative update. H2 adds its own relative update. H3 uses extent and its own and the scalar's relative updates. Relative update averages the anchor-masked update/activation norm ratio over 24 layers, with denominator floored at $10^{-8}$. Rejected steps contribute zero.
+
+Spearman correlations use signed error differences and average ranks for ties. The 18 categorical tests cross anchor, region, and building type with three methods and two references, measuring between-group variation in ranked log error ratios. Singletons remain separate. Both families use 49,999 permutations with $p=(1+b)/50{,}000$ for $b$ equally or more extreme null statistics. Continuous tests permute outcome ranks, while categorical tests jointly permute landmark outcome vectors. Global Benjamini--Hochberg and Holm corrections cover all 46 tests. Correlation intervals use 4000 paired resamples, excluding undefined constant samples.
+
+Constant diagnostics and almost-constant view counts are excluded. Original error versus improvement shares an error term and is not an independent predictor. Inference is conditional on this selected cohort, not proof of benchmark-wide representativeness. Scripts and complete numerical tables remain in the electronic supplement.
+\clearpage

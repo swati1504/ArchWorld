@@ -31,11 +31,13 @@ sections/08_discussion.tex         Combined discussion (blank)
 sections/09_conclusion.tex         Combined conclusion (blank)
 sections/10_contributions.tex      Individual contributions
 appendices/qualitative.tex         Three verified reconstruction examples
-appendices/exploratory.tex         Full-landmark and association figures
-appendices/selection_method.tex    Self-contained original-40 and final-54 methods
-appendices/analysis_details.tex    Statistical methods and complete anchor table
-                                  Also contains supplementary selector analyses
+appendices/methods.tex             Dataset-selection and statistical procedures
+appendices/complete_results.tex    Complete anchor table and landmark matrix
 references.bib                     Shared bibliography
+
+Only these three appendices are compiled. Earlier appendix files and the
+separate 07b/07c/07d/07e section sources remain as supplemental material.
+Hindsight-oracle and retrospective selector analyses are not in the current PDF.
 
 The shared introduction, task, and reference intervention are carried over from
 the checked combined draft. The abstract remains blank pending all team parts.

@@ -1,0 +1,20 @@
+\section{Complete Results}
+\label{app:anchor-results}
+\subsection{Anchor groups}
+Entries are percentage changes in group mean whole-landmark normalized Chamfer error. Negative is better. Upper rows contain repeated groups and lower rows individual landmarks. These post-hoc comparisons describe this cohort, not causal anchor effects.
+\begin{center}
+\input{anchor_analysis/all_anchors_table}
+\end{center}
+\clearpage
+
+\subsection{All confirmation landmarks}
+\label{app:exploratory}
+The matrix retains all 36 landmarks, including failures and the 33 exact H3--scalar ties. Entries are individual percentage changes, whereas main-text aggregate percentages compare cohort means.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth,height=0.76\textheight,keepaspectratio]{figures/extended_landmark_changes.pdf}
+\caption{Per-landmark changes against original VGGT and the scalar. Negative is better.}
+\Description{All landmark percentage changes for H1, H2, and H3 against both controls.}
+\label{fig:all-landmarks}
+\end{figure}
+\clearpage
