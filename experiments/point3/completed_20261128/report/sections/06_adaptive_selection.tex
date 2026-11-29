@@ -1,6 +1,6 @@
 \subsection{Research Question and Contribution}
 \label{sec:adaptive-overview}
-The reference intervention (Section~\ref{sec:reference}) uses one scalar strength $\eta$ for every landmark. A step that improves one reconstruction can break another, and the ground-truth point cloud $G_s$ that would reveal this is unavailable for a new landmark. We ask whether $\eta$ can be chosen per landmark at inference time by optimizing an unsupervised proxy objective: run a small set of candidate strengths, score each candidate using only the model's own predictions, and keep the best-scoring one.
+The reference intervention (Section~\ref{sec:reference}) uses one scalar strength within each landmark, chosen separately per landmark by an oracle sweep. A step that improves one reconstruction can break another, and the ground-truth point cloud $G_s$ that would reveal this is unavailable for a new landmark. We ask whether $\eta$ can be chosen per landmark at inference time by optimizing an unsupervised proxy objective: run a small set of candidate strengths, score each candidate using only the model's own predictions, and keep the best-scoring one.
 
 This study runs a five-value strength sweep on 39 development landmarks, tests four label-free signals, and freezes one selection rule before running a separate set of 40 held-out landmarks. It also reports a post-hoc check of how the chosen signal is summarized. The pretrained backbone, benchmark, supplied anchors, and reference intervention are inherited components. The selector does not train any parameters. It uses development ground truth to set one threshold and uses no reconstruction ground truth when applied to a new landmark.
 
@@ -10,7 +10,7 @@ This study runs a five-value strength sweep on 39 development landmarks, tests f
 We use VGGT-1B~\cite{vggt} with the intervention of Equation~\ref{eq:structured-update} applied at all 24 global attention layers, up to 50 views per landmark, and fp32 inference on one NVIDIA L4 GPU (24\,GB). To fit the intervention in memory, the separate no-intervention pass is skipped, so this study compares intervention strengths with each other rather than with the unmodified model. Each landmark is reconstructed with $\eta\in\{1, 10, 100, 1000, 5000\}$. With $\eta=1$ the tokens move very little, so we treat this run as a near-unmodified reference prediction.
 
 \paragraph{Landmarks.}
-We draw 80 ArchWorld landmarks, stratified by region with seed~0, and split them into 40 development and 40 held-out test landmarks. One development landmark was dropped, leaving 39. The rule and its threshold are frozen on development landmarks before any test landmark is run. These scenes were chosen independently of the 54-landmark cohort of Section~\ref{sec:point3}, so the two studies are not directly comparable.
+We draw 80 ArchWorld landmarks, stratified by region with seed~0, and split them into 40 development and 40 held-out test landmarks. Bridge of San Mart'in was absent from the benchmark view list and was dropped, leaving 39. The rule and its threshold are frozen on development landmarks before any test landmark is run. These scenes were chosen independently of the 54-landmark cohort of Section~\ref{sec:point3}, so the two studies are not directly comparable.
 
 \paragraph{Error and regret.}
 Reconstructions are scored with the shared pipeline: matched alignment, validity filtering, and the symmetric Chamfer distance $\mathrm{CD}_s$ of Section~\ref{sec:task} (Equation~1). For a selector that picks $\hat\eta_s$ from a candidate set $\mathcal{E}$, we report the regret
@@ -22,7 +22,7 @@ where $R_s=1$ means the best candidate was chosen. A landmark with $R_s>1.2$ cou
 
 \subsection{What the Strength Sweep Shows}
 \label{sec:adaptive-sweep}
-No single strength is safe. On development landmarks, $\eta=5000$ gives the lowest error of the five strengths on 16 of 39 landmarks, but it also has the worst mean regret (1.389): it breaks 7 reconstructions, the worst by a factor of 6.25. Fixed $\eta=1000$ has the best mean regret of any fixed strength (1.044) but gives up the gains on the landmarks where $\eta=5000$ helps. A useful selector must therefore keep $\eta=5000$ where it helps and avoid it where it fails.
+Every fixed strength has at least one development landmark with regret above 1.2. On development landmarks, $\eta=5000$ gives the lowest error of the five strengths on 16 of 39 landmarks, but it also has the worst mean regret (1.389): it breaks 7 reconstructions, the worst by a factor of 6.25. Fixed $\eta=1000$ has the best mean regret of any fixed strength (1.044) but gives up the gains on the landmarks where $\eta=5000$ helps. A useful selector must therefore keep $\eta=5000$ where it helps and avoid it where it fails.
 
 \subsection{Label-Free Signals}
 \label{sec:adaptive-signals}
@@ -34,10 +34,10 @@ For each candidate strength we compute four quantities from the predictions alon
 \delta_s(\eta)=\operatorname*{median}_{v,\,p}\;\frac{\lvert d_{s,v,p}(\eta)-d_{s,v,p}(1)\rvert}{d_{s,v,p}(1)},
 \label{eq:adaptive-drift}
 \end{equation}
-taken over all pixels $p$ of all views $v$ with $d_{s,v,p}(1)>10^{-4}$; and
+taken over all pixels $p$ of all views $v$ with both $d_{s,v,p}(1)>10^{-4}$ and $d_{s,v,p}(\eta)>10^{-4}$; and
 (iv) the change in predicted camera rotations relative to $\eta=1$.
 
-Drift targets the failure mode directly: when a large step breaks a reconstruction, the predicted geometry moves far from the near-unmodified prediction. On development landmarks, $\delta_s(5000)$ has Spearman correlation 0.58 with the regret of $\eta=5000$, compared with 0.35 for rotation drift. Picking the strength with the highest confidence or the best multi-view consistency is worse than fixed $\eta=1000$ (mean regret 1.076 and 1.080, four failures each). Neither score tracks reconstruction error in this setting, and guarding the confidence choice with drift does not fix it (Table~\ref{tab:adaptive-main}).
+Depth drift measures departure from the near-unmodified prediction. Large departures may indicate damage, but can also accompany improvements. On development landmarks, $\delta_s(5000)$ has Spearman correlation 0.58 with the regret of $\eta=5000$, compared with 0.35 for rotation drift. Picking the strength with the highest confidence or the best multi-view consistency is worse than fixed $\eta=1000$ (mean regret 1.076 and 1.080, four failures each). Neither score yields a better selector in this comparison, and guarding the confidence choice with drift does not fix it (Table~\ref{tab:adaptive-main}).
 
 \subsection{Selection Rule}
 \label{sec:adaptive-rule}
@@ -46,10 +46,10 @@ We keep the large step only when it leaves the geometry nearly unchanged:
 \hat\eta_s=\begin{cases}5000 & \text{if } \delta_s(5000)\le\tau,\\ 1000 & \text{otherwise.}\end{cases}
 \label{eq:adaptive-rule}
 \end{equation}
-For each development landmark, $\tau$ is chosen by minimizing mean regret on the other 38 landmarks. The frozen threshold is the median of these 39 leave-one-out choices, $\tau=0.00626$. Development results in Table~\ref{tab:adaptive-main} use the leave-one-out thresholds, so no landmark is scored with a threshold fitted to itself. The rule needs the $\eta=1$ and $\eta=5000$ runs, plus the $\eta=1000$ run when it falls back. In total we compared 12 selectors on development landmarks (Table~\ref{tab:adaptive-main}). Guarding $\eta=5000$ with camera drift instead of depth drift lets four failures through. Two variants that searched more of the grid, choosing the largest strength under a drift threshold or using a ratio of drifts, did not improve development regret. We therefore froze the simplest rule.
+For each development landmark, $\tau$ is chosen by minimizing mean regret on the other 38 landmarks. The frozen threshold is the median of these 39 leave-one-out choices, $\tau=0.00626$. Development results in Table~\ref{tab:adaptive-main} use the leave-one-out thresholds, so no landmark is scored with a threshold fitted to itself. The rule needs the $\eta=1$ and $\eta=5000$ runs, plus the $\eta=1000$ run when it falls back. In total we compared 13 methods on development landmarks (Table~\ref{tab:adaptive-main}). Guarding $\eta=5000$ with camera drift instead of depth drift lets four failures through. Two variants that searched more of the grid, choosing the largest strength under a drift threshold or using a ratio of drifts, did not improve development regret. We therefore froze the simplest rule.
 
 \begin{table*}[t]
-\caption{Scene-level strength selection. All 12 selectors were compared on the development landmarks; development regret is against the best of all five tested strengths, and drift thresholds are chosen leave-one-out. Only the frozen rule and the two fixed strengths it chooses between were run on the held-out landmarks, since the rule was frozen before testing and the test sweep contains only $\eta\in\{1,1000,5000\}$; dashes mark selectors with no test result. Test regret is against the better of $\eta=1000$ and $\eta=5000$. Failures are landmarks with regret above 1.2. Mean CD is over the 40 test landmarks; lower is better.}
+\caption{Scene-level strength selection. All 13 methods were compared on the development landmarks; development regret is against the best of all five tested strengths, and drift thresholds are chosen leave-one-out. Only the frozen rule and the two fixed strengths it chooses between are evaluated as selectors on the held-out landmarks. The test sweep also includes the near-unmodified reference and contains $\eta\in\{1,1000,5000\}$; dashes mark selectors with no test result. Test regret is against the better of $\eta=1000$ and $\eta=5000$. Failures are landmarks with regret above 1.2. Mean CD is over the 40 test landmarks; lower is better.}
 \label{tab:adaptive-main}
 \centering
 \small
@@ -87,13 +87,13 @@ Oracle (per-landmark best) & 1.000 & 1.00 & 0 & 1.000 & 1.00 & 0 & 0.0623 \\
 \subsection{Results}
 \label{sec:adaptive-results}
 \subsubsection{Development}
-On development landmarks the drift rule has the lowest mean regret of the 12 selectors compared (Table~\ref{tab:adaptive-main}). Against fixed $\eta=1000$ it wins on 10 landmarks, ties on 27, and loses on 2, where a tie means both select the same strength. The difference is not significant: the Wilcoxon signed-rank test gives $p=0.064$, and the paired bootstrap 95\% interval for the mean regret difference is $[-0.018, 0.004]$, which includes zero.
+On development landmarks the drift rule has the lowest mean regret of the 13 methods compared (Table~\ref{tab:adaptive-main}). Against fixed $\eta=1000$ it wins on 10 landmarks, ties on 27, and loses on 2, where a tie means both select the same strength. The difference is not significant: the Wilcoxon signed-rank test gives $p=0.064$, and the paired bootstrap 95\% interval for the mean regret difference is $[-0.018, 0.004]$, which includes zero.
 
 \subsubsection{Held-out test}
 On the 40 test landmarks the frozen rule selects $\eta=5000$ for 8 landmarks and does not improve on fixed $\eta=1000$. It wins on 4 landmarks, ties on 33, and loses on 3. Its mean CD is 0.0641, compared with 0.0632 for fixed $\eta=1000$, a 1.4\% increase (Wilcoxon $p=1.0$). Nearly all of the difference comes from one landmark, Degutale Temple (Patan), whose median drift fell below $\tau$ while $\eta=5000$ was 65\% worse.
 
 \subsubsection{Drift as a failure detector}
-The signal works as a detector of broken reconstructions. On the test set, $\eta=5000$ is more than 20\% worse than $\eta=1000$ on six landmarks, and the rule falls back on five of them. These include Gangaikonda Cholapuram Temple, where $\delta_s(5000)=0.48$ and $\eta=5000$ is 18.7 times worse. Figure~\ref{fig:adaptive-drift} shows that, on both splits, large drift accompanies the large regrets. Figure~\ref{fig:adaptive-demo} shows the per-pixel depth change for one caught failure, one landmark kept at $\eta=5000$, and the missed landmark.
+The frozen drift rule flags five of the six measured large-step failures. On the test set, $\eta=5000$ is more than 20\% worse than $\eta=1000$ on six landmarks, and the rule falls back on five of them. These include Gangaikonda Cholapuram Temple, where $\delta_s(5000)=0.48$ and $\eta=5000$ is 18.7 times worse. Figure~\ref{fig:adaptive-drift} shows that, on both splits, large drift accompanies the large regrets. Figure~\ref{fig:adaptive-demo} shows the per-pixel depth change for one caught failure, one landmark kept at $\eta=5000$, and the missed landmark.
 
 \begin{figure}[t]
 \centering
@@ -138,13 +138,13 @@ Fixed $\eta=1000$ & 1.032 & 0.0632 & -- & -- \\
 \end{tabular}
 \end{table}
 
-All seven summaries flag all seven development failures, so the development set cannot separate them, and none improves on the median there. On the test set, the three summaries that count strongly changed pixels (the 90th percentile and the two thresholded shares) catch all six failures, including Degutale Temple. However, Degutale clears the 90th-percentile threshold only narrowly (0.0378 against 0.0336). No summary achieves lower mean test error than fixed $\eta=1000$; the best ones tie it at 0.0632. A tail-sensitive drift summary is therefore a reasonable candidate for the failure detector, but it should be tested on fresh landmarks before it replaces the median.
+All seven summaries flag all seven development failures under the frozen thresholds, so this count does not distinguish them. Their leave-one-out regrets differ; the 75th percentile is lowest (1.023 versus 1.026 for the median). On test, the 90th percentile and both thresholded shares catch all six failures, including Degutale Temple. Degutale clears the 90th-percentile threshold only narrowly (0.0378 against 0.0336). At full precision, the 90th percentile and the share moved $>10\%$ lower mean test error by just 0.014\% and 0.010\%, respectively. Their means round to the fixed rule's 0.0632 in Table~\ref{tab:adaptive-robustness}. These small post-hoc gains have not been confirmed on fresh landmarks.
 
 \subsection{Interpretation}
 \label{sec:adaptive-interpretation}
-A per-landmark choice between the two useful strengths has very little room to help. On test landmarks, choosing perfectly between $\eta=1000$ and $\eta=5000$ for every landmark is only 1.4\% better than fixed $\eta=1000$. No threshold applied to the test set beats the fixed setting, so the result is not explained by a badly tuned $\tau$. The margin is also smaller than the scoring noise. The alignment step uses unseeded random sampling, and rescoring an unchanged prediction moves a landmark's CD by 2--15\%. The proxy therefore cannot be expected to resolve differences of this size.
+A per-landmark choice between the two tested strengths has little room to help. Choosing perfectly between $\eta=1000$ and $\eta=5000$ lowers test mean error by 1.33\% relative to fixed $\eta=1000$. Retrospectively choosing the best median-drift threshold yields only a 0.094\% reduction and uses test outcomes, so it is not a valid held-out gain. The alignment step uses unseeded random sampling. Repeated scoring of selected unchanged predictions changed per-landmark CD by approximately 2--15\%, with larger variation in an alignment failure (Section~\ref{sec:eric}). Such variation is not directly comparable to a cohort-mean gain; it motivates seeded rescoring but does not establish why the selector failed.
 
-Our conclusion has two parts. First, depth drift relative to a near-unmodified run is a reliable label-free indicator that a large step has broken a reconstruction. It flags 5 of 6 test failures with the frozen rule and all of them with tail-sensitive summaries. Second, for choosing $\eta$ itself, a fixed $\eta=1000$ is the practical setting on this benchmark. The drift check is most useful as a safeguard when larger steps are attempted.
+Depth drift flags 5 of 6 test failures with the frozen rule and all six with the post-hoc tail-sensitive summaries. Fixed $\eta=1000$ has the lowest mean test error among the pre-specified choices. The drift check merits further evaluation as a safeguard when larger steps are attempted.
 
 \subsection{Limitations and Remaining Validation}
 \label{sec:adaptive-limitations}
@@ -152,7 +152,7 @@ Our conclusion has two parts. First, depth drift relative to a near-unmodified r
 The study uses one region-stratified draw of 79 landmarks, one image-sampling configuration, and a five-value grid. Development wins are not significant, and the held-out comparison has very small headroom. The selector chooses between only two strengths and never between intermediate or larger values. Scores carry alignment noise of a similar size to the effects being measured. The robustness comparison in Table~\ref{tab:adaptive-robustness} is post hoc.
 
 \paragraph{What remains.}
-Rescoring the saved predictions with seeded alignment would give cleaner labels. The tail-sensitive drift summary should be evaluated on fresh landmarks, and a finer or continuous search over $\eta$ could be tested. Finally, drift could be combined with Pass-1 anchor statistics (Section~\ref{sec:eric-pass1}) so that likely failures are flagged before the large-step run.
+Seeded rescoring from full-precision predictions would give cleaner labels. The saved fp16 prediction buffers require a precision check because confidence rounding can change validity filtering. The tail-sensitive drift summary should be evaluated on fresh landmarks, and a finer or continuous search over $\eta$ could be tested. Finally, drift could be combined with Pass-1 anchor statistics (Section~\ref{sec:eric-pass1}) so that likely failures are flagged before the large-step run.
 
 \subsection{Reproducibility}
 \label{sec:adaptive-repro}

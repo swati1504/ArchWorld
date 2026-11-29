@@ -68,14 +68,14 @@ def verify_snapshot():
     delivery = load(ROOT/'provenance/final_delivery_20261129.json')
     for name, expected in delivery['files_sha256'].items():
         assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest() == expected, name
-    for name, expected in delivery['preserved_team_sections_sha256'].items():
+    for name, expected in delivery['reviewed_team_sections_sha256'].items():
         assert hashlib.sha256((ROOT/'report'/name).read_bytes()).hexdigest() == expected, name
     import zipfile
     with zipfile.ZipFile(ROOT/'delivery/AdaptiveAttend_Overleaf.zip') as archive:
         assert archive.testzip() is None
         for name in archive.namelist():
             assert archive.read(name) == (ROOT/'report'/name).read_bytes(), name
-    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, preserved team sections, delivery ZIP, and 13-page PDF.', flush=True)
+    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, reviewed team sections, delivery ZIP, and 13-page PDF.', flush=True)
 
 
 def same_csv(expected, actual):
