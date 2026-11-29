@@ -139,8 +139,8 @@ def main(plots=False):
     gen = ROOT/'generated'
     gen.mkdir(exist_ok=True)
     labels = {'baseline':'No intervention','scalar':r'Global scalar ($\eta=1000$)',
-              'H1':r'H1 per-layer ($\alpha=0.02$)', 'H2':r'H2 per-view (base $\eta=100$)',
-              'H3':'H3 per-anchor'}
+              'H1':r'H1: per-layer ($\alpha=0.02$)', 'H2':r'H2: per-view (base $\eta=100$)',
+              'H3':'H3: per-anchor'}
     text = '\n'.join(f"{labels[k]} & {s['mean']:.5f} & {s['median']:.5f} \\\\"
                      for k,s in output['conditions'].items())
     (gen/'main_rows.tex').write_text(text+'\n', encoding='utf-8')
@@ -184,7 +184,7 @@ def plot(paired, output):
                          'axes.spines.top': False, 'axes.spines.right': False})
     ordered = sorted(paired, key=lambda r: float(r['H1_minus_scalar']))
     fig, axes = plt.subplots(1, 3, figsize=(7.1, 2.55), sharex=True, sharey=True)
-    for ax, h, title in zip(axes, ['H1','H2','H3'], ['H1 per-layer','H2 per-view','H3 per-anchor']):
+    for ax, h, title in zip(axes, ['H1','H2','H3'], ['H1: per-layer','H2: per-view','H3: per-anchor']):
         y = np.array([float(r[h+'_minus_scalar']) for r in ordered])
         x = np.arange(1,37)
         ax.axhline(0, color='#555555', lw=.8)
@@ -198,7 +198,7 @@ def plot(paired, output):
         ax.set_xlabel('Landmark index (same order)')
         ax.set_xticks([1,12,24,36])
         ax.grid(axis='y', color='#dddddd', lw=.5)
-    axes[0].set_ylabel('Normalized CD, method minus scalar')
+    axes[0].set_ylabel('Normalized CD: method minus scalar')
     axes[0].set_ylim(-13,10)
     fig.tight_layout(pad=.8)
     for ext in ['pdf','png']:

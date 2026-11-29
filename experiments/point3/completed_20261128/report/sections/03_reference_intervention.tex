@@ -1,19 +1,17 @@
 \section{Reference Intervention}
 \label{sec:reference}
-At each of VGGT's 24 global attention layers, the inherited hook proposes one activation update while keeping model weights frozen
+ArchAttend steers the intermediate activations of a frozen reconstruction model toward an architectural anchor~\cite{archworld}. Our structured-strength experiments use the VGGT backbone~\cite{vggt} and retain the inherited attention conventions.
+
+For a landmark with $V$ views, let $T_l$ be the input token representations at global attention layer $l\in\{0,\ldots,23\}$, $M$ its anchor-token mask, and $J_l$ the inherited attention objective. The reference intervention proposes
 \begin{equation}
- \widetilde T_l=T_l+\eta g_l,\qquad g_l=\nabla_{T_l}J_l(T_l,M).
+ \widetilde T_l = T_l + \eta\,g_l,
+ \qquad g_l=\nabla_{T_l}J_l(T_l,M).
  \label{eq:structured-update}
 \end{equation}
-$T_l$ contains token feature vectors across all views. Binary mask $M$ selects anchor patches and excludes special tokens. With $H$ heads and $m=\sum_iM_i$, the executed objective is
+The model weights remain frozen. Under the executed masked-mean configuration, omitting numerical stabilizers,
 \begin{equation}
- J_l=\frac{10^5}{Hm^2}\sum_{h,i,j}M_iM_jA^l_{hij}.
+ J_l=\frac{10^5}{H m^2}\sum_{h=1}^{H}\sum_{i,j}M_iM_j A^l_{hij},
+ \qquad m=\sum_iM_i,
  \label{eq:structured-objective}
 \end{equation}
-This averages attention over heads and anchor-to-anchor pairs. The fixed $10^5$ scales the gradient. Attention is $\operatorname{softmax}(QK^{\mathsf T}/\sqrt d)$ across all keys, where $Q,K$ are frozen projections of current activations and $d$ is head dimension. The reference hook omits the normal forward pass's query/key normalization and rotary embeddings. We preserve that convention. Self and same-view pairs are included without requiring geometric correspondence.
-
-The implementation minimizes $-J_l$. Acceptance uses a separate statistic
-\begin{equation}
- B_l=\frac{\sum_{h,i,j}M_jA^l_{hij}}{m^2+10^{-8}},
-\end{equation}
-which includes all queries to anchor keys. A proposal is kept only if $B_l$ increases, otherwise the layer's original tokens are restored. Empty masks skip steering. Neither the update nor acceptance uses ground truth, and higher attention does not guarantee better reconstruction.
+where $A^l$ is the attention matrix computed by the reference hook and $H$ is the head count. We retain its attention conventions and objective scaling. An update is accepted only if the reference hook's monitored anchor-attention statistic increases; otherwise the original tokens are restored. This acceptance statistic is an attention check, not a reconstruction-error check. Ground truth does not enter the update or the acceptance decision.

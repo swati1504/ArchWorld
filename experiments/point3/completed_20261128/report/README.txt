@@ -1,5 +1,5 @@
-ADAPTIVEATTEND - SHARED FINAL REPORT TEMPLATE
-Prepared 27 November 2026
+ADAPTIVEATTEND - SHARED FINAL REPORT
+Updated 29 November 2026
 
 START HERE
 Upload AdaptiveAttend_Overleaf.zip using Overleaf > New Project > Upload Project.
@@ -18,30 +18,19 @@ https://docs.overleaf.com/managing-projects-and-files/uploading-a-project
 
 WHERE TO EDIT
 main.tex                           title, authors, abstract, section order
-sections/04_baseline_evaluation.tex Eric: baseline evaluation (blank)
-sections/05_pass1_signals.tex       Eric: Pass-1 prediction (blank)
-sections/06_adaptive_selection.tex  Swati: adaptive selection (blank)
+sections/04_baseline_evaluation.tex Eric: baseline evaluation
+sections/05_pass1_signals.tex       Eric: Pass-1 prediction
+sections/06_adaptive_selection.tex  Swati: adaptive selection
 sections/07_structured_interventions.tex Anastasios: completed Point 3
-sections/07b_extended_analysis.tex  Anastasios: uncertainty and correlations
-sections/07c_main_findings.tex      Anastasios: main findings and interpretation
-                                  Consolidated into the main results and takeaway
-sections/07d_regression_analysis.tex Anastasios: large failures and possible causes
-sections/07e_saved_findings.tex     Anastasios: saved-run findings and complete-cohort selection
-sections/08_discussion.tex         Combined discussion (blank)
-sections/09_conclusion.tex         Combined conclusion (blank)
+sections/07c_reconstruction_examples.tex Three figures in the main Point 3 section
+sections/08_discussion.tex         Combined discussion
+sections/09_conclusion.tex         Combined conclusion
 sections/10_contributions.tex      Individual contributions
-appendices/qualitative.tex         Three verified reconstruction examples
-appendices/methods.tex             Dataset-selection and statistical procedures
-appendices/complete_results.tex    Complete anchor table and landmark matrix
 references.bib                     Shared bibliography
 
-Only these three appendices are compiled. Earlier appendix files and the
-separate 07b/07c/07d/07e section sources remain as supplemental material.
-Hindsight-oracle and retrospective selector analyses are not in the current PDF.
-
-The shared introduction, task, and reference intervention are carried over from
-the checked combined draft. The abstract remains blank pending all team parts.
-Remove the adjacent placeholder vertical spacing in main.tex as sections fill.
+The latest team text is preserved. Discussion and conclusion are complete.
+The report has no appendices. Reconstruction examples are in the main text.
+Detailed numerical evidence remains in the source package for reproducibility.
 The text and all figures use relative paths and require no local data downloads.
 Raw images, model weights, masks, and prediction buffers are not packaged.
 

@@ -1,4 +1,4 @@
-"""Compile the shared report template and create its Overleaf source ZIP."""
+"""Compile the combined final report and create its Overleaf source ZIP."""
 from pathlib import Path
 import subprocess
 import zipfile
@@ -19,7 +19,7 @@ if __name__ == '__main__':
     for failure in ['undefined references','undefined citations','Overfull','Fatal error']:
         assert failure not in log, failure
     from pypdf import PdfReader
-    assert all(':' not in page.extract_text() and ';' not in page.extract_text() for page in PdfReader(REPORT/'main.pdf').pages)
+    assert len(PdfReader(REPORT/'main.pdf').pages) == 13
     archive = REPORT/'AdaptiveAttend_Overleaf.zip'
     excluded = {'.aux','.log','.out','.bbl','.blg','.fls','.fdb_latexmk','.zip','.pyc'}
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as stream:

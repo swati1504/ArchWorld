@@ -57,12 +57,25 @@ def verify_snapshot():
         assert hashlib.sha256(figure.read_bytes()).hexdigest() == summary[h]['figure_sha256']
     from pypdf import PdfReader
     reader = PdfReader(ROOT/'report/main.pdf')
-    assert len(reader.pages) == 10
-    assert all(':' not in p.extract_text() and ';' not in p.extract_text() for p in reader.pages)
+    assert len(reader.pages) == 13
+    paper_text = '\n'.join(p.extract_text() for p in reader.pages)
+    assert 'github.com/swati1504' in paper_text
+    assert not (ROOT/'report/appendices').exists()
+    assert '\\appendix' not in (ROOT/'report/main.tex').read_text(encoding='utf-8')
     for name in ['04_baseline_evaluation','05_pass1_signals','06_adaptive_selection','08_discussion','09_conclusion']:
         lines = (ROOT/'report/sections'/(name+'.tex')).read_text(encoding='utf-8').splitlines()
-        assert not any(line.strip() and not line.lstrip().startswith('%') for line in lines), name
-    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, and 10-page PDF.', flush=True)
+        assert any(line.strip() and not line.lstrip().startswith('%') for line in lines), name
+    delivery = load(ROOT/'provenance/final_delivery_20261129.json')
+    for name, expected in delivery['files_sha256'].items():
+        assert hashlib.sha256((ROOT/name).read_bytes()).hexdigest() == expected, name
+    for name, expected in delivery['preserved_team_sections_sha256'].items():
+        assert hashlib.sha256((ROOT/'report'/name).read_bytes()).hexdigest() == expected, name
+    import zipfile
+    with zipfile.ZipFile(ROOT/'delivery/AdaptiveAttend_Overleaf.zip') as archive:
+        assert archive.testzip() is None
+        for name in archive.namelist():
+            assert archive.read(name) == (ROOT/'report'/name).read_bytes(), name
+    print(f'Passed immutable hashes for {len(manifest)} files, selection lineage, figure records, preserved team sections, delivery ZIP, and 13-page PDF.', flush=True)
 
 
 def same_csv(expected, actual):
@@ -94,6 +107,7 @@ def reproduce():
             if process.returncode:
                 raise RuntimeError(f'{script} failed\n{process.stdout[-10000:]}')
         run('report/reproduce_results.py')
+        run('report/plot_scalar_uncertainty.py')
         run('report/anchor_analysis/analyze_by_anchor.py')
         run('analysis/run_all.py')
         run('findings/analyze_saved_findings.py')

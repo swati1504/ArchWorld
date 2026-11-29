@@ -213,3 +213,4 @@ WALKWAY (n=1)
   H3 vs scalar: +0.00% mean error; delta +0.00000; W/T/L 0/1/0
   H3 vs baseline: +2.01% mean error; delta +0.06715; W/T/L 0/0/1
   Landmarks: Unfinished_obelisk_in_Aswan
+
