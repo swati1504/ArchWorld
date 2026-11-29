@@ -127,13 +127,13 @@ H1 improves all three facades against both controls, with a 16.80\% lower group 
 
 These are post-hoc whole-landmark results grouped by anchor label, not errors measured only within the anchor. Small groups, particularly singletons, cannot establish which method generally suits an architectural category.
 
-\input{sections/07b_extended_analysis}
-\input{sections/07d_regression_analysis}
-\input{sections/07e_saved_findings}
+Selected reconstruction gains are shown in Appendix~\ref{app:qualitative}. Their post-hoc selection does not replace the full-cohort comparison.
 
-\subsection{Takeaway and Limitations}
+\subsection{Interpretation and Limitations}
 \label{sec:point3-findings}
 \label{sec:structured-limitations}
-H1 is the strongest tested improvement over scalar steering, and all three methods produce individual successes. None improves original VGGT's cohort mean. Large regressions and inconclusive corrected tests prevent a general superiority or selection claim.
+H1 is the strongest tested improvement over scalar steering, but none of the rules improves original VGGT's cohort mean. A few large regressions outweigh many gains. The three worst cases account for 74.24\%, 74.32\%, and 86.44\% of summed error increases for H1, H2, and H3. All 24 layer updates were accepted even on harmful runs, showing that increased anchor attention does not guarantee better geometry. Excessive perturbation, imperfect masks, and poor transfer from calibration are plausible explanations, not established causes.
 
-The study uses one 18/36 split, one image-sampling seed, and two candidates per rule. Its deliberately selected cohort and sparse anchor groups limit generalization. Numerical checks establish comparability, not semantic mask correctness. Complete mask review, repeated seeds, and broader evaluation remain outstanding. No matched five-strength oracle sweep was run on this cohort, so we do not claim reproduction of the original oracle gains.
+All six paired 95\% bootstrap intervals include zero, and no sign test survives correction across the six comparisons. None of 46 exploratory associations survives global multiple-testing correction. These findings establish neither general superiority nor a reliable scene-to-method selector. Appendices~\ref{app:analysis-details} and~\ref{sec:complete-selection} give the statistical evidence and supplementary selection analyses.
+
+The study uses one 18/36 split, one image-sampling seed, and two candidates per rule. The deliberately selected cohort and sparse anchor groups limit generalization. Numerical checks do not establish semantic mask correctness. Complete mask review, repeated seeds, and broader evaluation remain outstanding. No matched five-strength oracle sweep was run, so we do not claim reproduction of the original oracle gains.

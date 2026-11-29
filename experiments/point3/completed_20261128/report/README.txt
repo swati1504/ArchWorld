@@ -34,6 +34,7 @@ appendices/qualitative.tex         Three verified reconstruction examples
 appendices/exploratory.tex         Full-landmark and association figures
 appendices/selection_method.tex    Self-contained original-40 and final-54 methods
 appendices/analysis_details.tex    Statistical methods and complete anchor table
+                                  Also contains supplementary selector analyses
 references.bib                     Shared bibliography
 
 The shared introduction, task, and reference intervention are carried over from
