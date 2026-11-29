@@ -120,6 +120,11 @@ Mean error changes by +0.03\%, with 13 wins and 23 losses. Against original VGGT
 \paragraph{H3's benefit comes from three predictions.}
 H3 reduces the scalar mean by 2.41\%, with two wins, one loss, and 33 exact prediction ties. Only the two statues and one column use 100 instead of 1000. Marine Corps War Memorial improves from 36.4341 to 28.0207 and Palacio Legislativo from 21.5322 to 16.9522, while Mansudae Grand Monument worsens from 4.9141 to 5.1155. Against original VGGT, H3 improves 22 landmarks but has 3.47\% higher mean error.
 
+\paragraph{Failure concentration.}
+The three worst cases account for 74.24\%, 74.32\%, and 86.44\% of summed error increases for H1, H2, and H3. These large regressions outweigh many gains and remain in the reported scores. Hindsight-oracle comparisons are confined to Appendix~\ref{sec:complete-selection}.
+
+Selected reconstruction gains are shown in Appendix~\ref{app:qualitative}. Their post-hoc selection does not replace the full-cohort comparison.
+
 \subsection{Anchor-Group Findings}
 The 36 confirmation landmarks contain 23 executed labels. Repeated groups are arch ($n=8$), facade ($n=3$), and bridge, pillar, statue, and window ($n=2$ each). The other 17 are singletons. Labels are kept separate, including pillar and column. Group changes use ratios of equally weighted group means, as in the overall metric. Appendix~\ref{app:anchor-results} reports every group.
 
@@ -127,16 +132,13 @@ H1 improves all three facades against both controls, with a 16.80\% lower group 
 
 These are post-hoc whole-landmark results grouped by anchor label, not errors measured only within the anchor. Small groups, particularly singletons, cannot establish which method generally suits an architectural category.
 
-Selected reconstruction gains are shown in Appendix~\ref{app:qualitative}. Their post-hoc selection does not replace the full-cohort comparison.
+\subsection{Why Some Interventions Regress}
+\label{sec:regression-analysis}
+All 24 updates were accepted even on harmful runs, so attention-based acceptance does not guarantee better geometry. At Heian-jing\={u}, H1 increases the mean relative activation update from the scalar's 0.202\% to 2.00\%, while error rises from 17.0083 to 24.6149. Yet H2 has the smallest update at Pal\'acio Nereu Ramos (0.194\%) and the largest error (56.4200 versus original 36.7702). Magnitude alone therefore cannot explain failures. Masks, update direction, and calibration transfer are plausible contributors, not established causes.
 
-\subsection{Interpretation and Limitations}
+\subsection{Uncertainty, Takeaway, and Limitations}
 \label{sec:point3-findings}
 \label{sec:structured-limitations}
-\paragraph{Uncertainty.}
 We bootstrap paired landmark scores 100,000 times. H1's mean difference is $-0.6224$ versus scalar, with 95\% interval $[-1.5247,0.1813]$, and $+0.2164$ versus original, with interval $[-0.7849,1.4040]$. All six method/reference intervals include zero. No sign test survives Holm correction across six comparisons, and none of 46 exploratory associations survives global correction. H1 and H3 retain their scalar-relative mean advantage after every single-landmark omission, but this does not establish significance. The full intervals are in Appendix~\ref{app:analysis-details}.
 
-\paragraph{Why improvements do not lower the overall mean.}
-The three worst cases account for 74.24\%, 74.32\%, and 86.44\% of summed error increases for H1, H2, and H3. These large regressions outweigh many gains and remain in the reported scores. All 24 updates were accepted even on harmful runs, so attention-based acceptance does not guarantee better geometry. At Heian-jing\={u}, H1 increases the mean relative activation update from the scalar's 0.202\% to 2.00\%, while error rises from 17.0083 to 24.6149. Yet H2 has the smallest update at Pal\'acio Nereu Ramos (0.194\%) and the largest error (56.4200 versus original 36.7702). Magnitude alone therefore cannot explain failures. Masks, update direction, and calibration transfer are plausible contributors, not established causes.
-
-\paragraph{Scope.}
-One 18/36 split, one sampling seed, two candidates per rule, and sparse anchor groups limit generalization. Mask semantics still require review. No matched five-strength oracle sweep was run. The evidence supports individual gains and failure diagnostics, not general superiority or a reliable selector. Supplementary selector analyses are in Appendix~\ref{sec:complete-selection}.
+H1 offers the strongest observed improvement over scalar steering, but no rule improves original VGGT's mean. One 18/36 split, one sampling seed, two candidates per rule, and sparse anchor groups limit generalization. Mask semantics still require review. No matched five-strength oracle sweep was run. The evidence supports individual gains and failure diagnostics, not general superiority or a reliable selector. Supplementary selector analyses are in Appendix~\ref{sec:complete-selection}.

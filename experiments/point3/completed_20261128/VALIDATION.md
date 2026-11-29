@@ -75,3 +75,10 @@ retains concrete H1 confidence intervals, the single-omission finding, all-metho
 failure concentration, and the Heian-jingu/Nereu Ramos regression examples in
 the main text. Optional selectors and hindsight oracles remain in the appendix.
 The revised closing page was rendered and inspected after a clean build.
+
+The final structure now follows the user's explicit five-part edit. Results
+retain failure concentration and one qualitative-appendix reference. Why Some
+Interventions Regress is one paragraph. Uncertainty, takeaway, and limitations
+share one closing section. Oracle numbers and exploratory selection are confined
+to the appendix. Reduced blank placeholder spacing preserves four main pages
+and 11 total pages without changing other contributors' empty sections.
