@@ -20,10 +20,7 @@
 \begin{document}
 \raggedbottom
 \begin{abstract}
-ArchAttend improves reconstructions from a frozen 3D foundation model by steering its intermediate attention toward an architectural anchor, but its intervention strength $\eta$ is chosen per landmark using ground truth. AdaptiveAttend asks whether this strength can be set without ground truth. Using VGGT on the ArchWorld benchmark, we first evaluate matched baselines and find that a single fixed $\eta=1000$ is already within 4.4\% of the per-landmark best on average, which sets a high bar. We then study three routes. 
-% First, we predict $\eta$ from Pass-1 attention statistics before intervening: small anchors flag landmarks where large steps fail, but no predictor reliably beats the fixed setting. 
-First, we predict $\eta$ from Pass-1 attention statistics before intervening: on 40 new landmarks, only anchor self-attention replicates, indicating when $\eta$ matters rather than which $\eta$ to use, and no predictor beats the fixed setting.
-Second, we select $\eta$ at inference time with an unsupervised proxy. Depth drift relative to a near-unmodified run detects broken reconstructions, catching 5 of 6 failures on 40 held-out landmarks, but it does not lower mean error relative to fixed $\eta=1000$, where even perfect selection would gain only 1.4\%. Third, we let the strength vary by layer, view, or anchor category on a 54-landmark cohort. Layer- and anchor-dependent rules improve on the scalar mean, but none beats the unmodified model in mean, and all paired intervals include zero. In the scalar-selection experiments, unseeded alignment introduces scoring variability that can exceed the gains being measured. The structured study uses matched seeded controls, but its estimates remain uncertain across landmarks. Label-free signals are therefore most useful as safeguards against failure rather than as fine-grained selectors of strength.
+ArchAttend steers a frozen 3D reconstruction model toward architectural anchors, but selects intervention strength $\eta$ per landmark using ground truth. We test whether VGGT's strength can instead be chosen from inference-time signals. On 39 development landmarks, fixed $\eta=1000$ has 4.4\% mean regret relative to the five-strength oracle under single-draw scoring. Seeded rescoring reduces its median improvement over no intervention from 1.2\% to 0.6\%. We investigate three approaches. First, Pass-1 features do not yield a reliable improvement over the fixed strength. Two of 21 pre-registered associations replicate on 40 new landmarks, linking anchor self-attention to sensitivity to $\eta$, rather than to the best $\eta$. Second, a depth-drift rule catches five of six large-step failures on a separate 40-landmark test set, but raises mean error by 1.4\% relative to fixed $\eta=1000$. Third, we calibrate layer-, view-, and anchor-dependent rules on 18 landmarks and confirm them on 36. Layer- and anchor-dependent rules lower the scalar mean by 4.22\% and 2.41\%, but no rule beats unmodified VGGT in mean error, and all six paired mean-effect intervals include zero. Individual gains coexist with concentrated regressions. The results support further study of failure safeguards, but do not establish a reliable general strength selector.
 \end{abstract}
 \keywords{3D reconstruction, attention intervention, inference-time adaptation, adaptive step size}
 \maketitle
@@ -58,7 +55,7 @@ Second, we select $\eta$ at inference time with an unsupervised proxy. Depth dri
 \section{Author Contributions}
 \input{sections/10_contributions}
 
-\nocite{*}
+
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
 \end{document}

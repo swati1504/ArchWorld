@@ -7,10 +7,17 @@ later CPU analyses, verified reconstruction examples, and the shared final-repor
 report. It adds no model runs and changes no model or evaluation implementation.
 
 The 29 November update integrates the latest team report supplied through Overleaf,
-preserves Eric's and Swati's sections, and completes the discussion and conclusion.
+integrates Eric's and Swati's sections, and completes the discussion and conclusion.
 The 13-page report includes reconstruction examples and the scalar-relative
 uncertainty plot in the main text, with no appendices. This is not a claim of
 full-benchmark evaluation.
+
+The final editorial review corrects factual wording throughout with the author's
+explicit approval. It clarifies the implemented attention/entropy formulas, limits
+causal and generalization claims, and reports the tiny post-hoc drift gains that
+were hidden by rounded tables. See [the review record](FINAL_REVIEW.md) and run
+`python experiments/point3/completed_20261128/review_report_metrics.py` to reproduce
+the drift audit from packaged scores.
 
 ## Read the results
 
