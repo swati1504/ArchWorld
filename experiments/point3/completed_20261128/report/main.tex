@@ -1,0 +1,64 @@
+% Main file: main.tex | Compiler: pdfLaTeX
+% Team editing instructions: README.txt
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{xurl}
+\usepackage{placeins}
+\emergencystretch=1em
+\setcopyright{none}
+\settopmatter{printacmref=false,printfolios=true}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference{}{}{}
+\acmDOI{}
+\acmISBN{}
+\citestyle{acmnumeric}
+\title[AdaptiveAttend]{AdaptiveAttend: Scene-Adaptive Intervention Strength for 3D Foundation Models}
+\subtitle{Final Project Report}
+\author{Eric Lu (NetID: yl4386)}
+\author{Swati Parida (NetID: sp2735)}
+\author{Anastasios Gerasis (NetID: ag2766)}
+\renewcommand{\shortauthors}{AdaptiveAttend team}
+\begin{document}
+\raggedbottom
+\begin{abstract}
+ArchAttend improves reconstructions from a frozen 3D foundation model by steering its intermediate attention toward an architectural anchor, but its intervention strength $\eta$ is chosen per landmark using ground truth. AdaptiveAttend asks whether this strength can be set without ground truth. Using VGGT on the ArchWorld benchmark, we first evaluate matched baselines and find that a single fixed $\eta=1000$ is already within 4.4\% of the per-landmark best on average, which sets a high bar. We then study three routes. 
+% First, we predict $\eta$ from Pass-1 attention statistics before intervening: small anchors flag landmarks where large steps fail, but no predictor reliably beats the fixed setting. 
+First, we predict $\eta$ from Pass-1 attention statistics before intervening: on 40 new landmarks, only anchor self-attention replicates, indicating when $\eta$ matters rather than which $\eta$ to use, and no predictor beats the fixed setting.
+Second, we select $\eta$ at inference time with an unsupervised proxy. Depth drift relative to a near-unmodified run detects broken reconstructions, catching 5 of 6 failures on 40 held-out landmarks, but it does not lower mean error relative to fixed $\eta=1000$, where even perfect selection would gain only 1.4\%. Third, we let the strength vary by layer, view, or anchor category on a 54-landmark cohort. Layer- and anchor-dependent rules improve on the scalar mean, but none beats the unmodified model in mean, and all paired intervals include zero. In the scalar-selection experiments, unseeded alignment introduces scoring variability that can exceed the gains being measured. The structured study uses matched seeded controls, but its estimates remain uncertain across landmarks. Label-free signals are therefore most useful as safeguards against failure rather than as fine-grained selectors of strength.
+\end{abstract}
+\keywords{3D reconstruction, attention intervention, inference-time adaptation, adaptive step size}
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_task_evaluation}
+\input{sections/03_reference_intervention}
+
+\section{Baseline Evaluation}
+\label{sec:eric}
+\input{sections/04_baseline_evaluation}
+\vspace{0.7cm}
+
+\section{Predicting \texorpdfstring{$\eta$}{eta} from Pass-1 Signals}
+\label{sec:eric-pass1}
+\input{sections/05_pass1_signals}
+\vspace{0.7cm}
+
+\section{Adaptive Strength Selection and Analysis}
+\label{sec:swati}
+\input{sections/06_adaptive_selection}
+
+\input{sections/07_structured_interventions}
+\FloatBarrier
+
+\section{Discussion}
+\input{sections/08_discussion}
+
+\section{Conclusion}
+\input{sections/09_conclusion}
+
+\section{Author Contributions}
+\input{sections/10_contributions}
+
+\nocite{*}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

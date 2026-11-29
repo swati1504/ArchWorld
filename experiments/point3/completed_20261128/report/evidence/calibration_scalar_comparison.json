@@ -1,0 +1,122 @@
+{
+  "source": "h1_completed_20261116/run_results.csv",
+  "source_sha256": "3211d6ae4823e0df4976dae148a401fc56841328a3d9f2826a5f80ac3e0d9db9",
+  "split": "calibration",
+  "landmarks": 18,
+  "means": {
+    "baseline": 10.544643514195496,
+    "scalar_eta100": 10.849762145186306,
+    "scalar_eta1000": 9.689405855142855
+  },
+  "scalar_percent_change_vs_baseline": -8.11063605802601,
+  "rows": [
+    {
+      "scene": "Aguada_Lighthouse",
+      "baseline": 6.422415509341335,
+      "scalar_eta100": 6.4155632050649105,
+      "scalar_eta1000": 6.420935344413515
+    },
+    {
+      "scene": "Al-Qibli_Chapel",
+      "baseline": 8.29823849832367,
+      "scalar_eta100": 8.478394713968868,
+      "scalar_eta1000": 8.4285028113927
+    },
+    {
+      "scene": "Arch_of_Trajan_(Timgad)",
+      "baseline": 7.290739725821203,
+      "scalar_eta100": 7.326123000432862,
+      "scalar_eta1000": 7.412098952780236
+    },
+    {
+      "scene": "Basílica_de_Ocotlán",
+      "baseline": 3.718854098896884,
+      "scalar_eta100": 3.653206731758987,
+      "scalar_eta1000": 3.676398111287837
+    },
+    {
+      "scene": "Calamba_Church",
+      "baseline": 2.2424879170637295,
+      "scalar_eta100": 2.212978619412223,
+      "scalar_eta1000": 2.1853195634960123
+    },
+    {
+      "scene": "Caloocan_Cathedral",
+      "baseline": 2.68047396477009,
+      "scalar_eta100": 2.7123610244915897,
+      "scalar_eta1000": 2.9716261987710606
+    },
+    {
+      "scene": "Cathedral_of_Saint_Paul_in_Macau",
+      "baseline": 1.3671906704435184,
+      "scalar_eta100": 1.3437656081684755,
+      "scalar_eta1000": 1.4663537377428524
+    },
+    {
+      "scene": "Chennakesava_Temple,_Belur",
+      "baseline": 17.797845467317845,
+      "scalar_eta100": 17.26421984937397,
+      "scalar_eta1000": 23.97127020265741
+    },
+    {
+      "scene": "Hemiciclo_a_Juárez",
+      "baseline": 2.310932661873328,
+      "scalar_eta100": 2.3230896926773115,
+      "scalar_eta1000": 2.3249464696432143
+    },
+    {
+      "scene": "Hiroshima_Castle",
+      "baseline": 6.4376406508527415,
+      "scalar_eta100": 6.249056330514066,
+      "scalar_eta1000": 5.995448895374436
+    },
+    {
+      "scene": "Iolani_Palace",
+      "baseline": 13.64579758612403,
+      "scalar_eta100": 13.592333490677513,
+      "scalar_eta1000": 13.556970823529818
+    },
+    {
+      "scene": "Isa_Khan_Niyazi's_tomb",
+      "baseline": 44.08717429679795,
+      "scalar_eta100": 46.68471675033858,
+      "scalar_eta1000": 28.855123436511107
+    },
+    {
+      "scene": "Little_Temple_of_Abu_Simbel",
+      "baseline": 2.654930991792383,
+      "scalar_eta100": 2.67721903215297,
+      "scalar_eta1000": 2.7530393906102772
+    },
+    {
+      "scene": "Marcelo_H._del_Pilar_Shrine",
+      "baseline": 15.5830602724954,
+      "scalar_eta100": 16.04303242284501,
+      "scalar_eta1000": 16.58804686451728
+    },
+    {
+      "scene": "Palace_of_Westminster",
+      "baseline": 15.665449985754973,
+      "scalar_eta100": 17.655178880396033,
+      "scalar_eta1000": 8.033230641638943
+    },
+    {
+      "scene": "Paris_-_Eiffel_Tower,_Paris_Las_Vegas",
+      "baseline": 9.134760322362954,
+      "scalar_eta100": 9.226329552394294,
+      "scalar_eta1000": 8.958159669669568
+    },
+    {
+      "scene": "Stadhuis_(Gouda)",
+      "baseline": 8.930822518603476,
+      "scalar_eta100": 9.706984523113952,
+      "scalar_eta1000": 8.93136320443412
+    },
+    {
+      "scene": "Yererouk_Basilica",
+      "baseline": 21.5347681168834,
+      "scalar_eta100": 21.731165185571896,
+      "scalar_eta1000": 21.88047107410099
+    }
+  ]
+}
