@@ -24,6 +24,7 @@ sections/06_adaptive_selection.tex  Swati: adaptive selection (blank)
 sections/07_structured_interventions.tex Anastasios: completed Point 3
 sections/07b_extended_analysis.tex  Anastasios: uncertainty and correlations
 sections/07c_main_findings.tex      Anastasios: main findings and interpretation
+                                  Consolidated into the main results and takeaway
 sections/07d_regression_analysis.tex Anastasios: large failures and possible causes
 sections/07e_saved_findings.tex     Anastasios: saved-run findings and complete-cohort selection
 sections/08_discussion.tex         Combined discussion (blank)
@@ -32,6 +33,7 @@ sections/10_contributions.tex      Individual contributions
 appendices/qualitative.tex         Three verified reconstruction examples
 appendices/exploratory.tex         Full-landmark and association figures
 appendices/selection_method.tex    Self-contained original-40 and final-54 methods
+appendices/analysis_details.tex    Statistical methods and complete anchor table
 references.bib                     Shared bibliography
 
 The shared introduction, task, and reference intervention are carried over from

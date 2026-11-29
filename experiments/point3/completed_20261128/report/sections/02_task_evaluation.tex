@@ -1,21 +1,17 @@
 \section{Task, Data, and Evaluation}
 \label{sec:task}
-For landmark $s$, let $X_s=\{I_{s,v}\}_{v=1}^{V_s}$ denote its images, $M_s$ its anchor masks, and $G_s$ its ground-truth point cloud. A frozen model with an intervention policy $\pi$ produces reconstructed points $P_s(\pi)$. The policy may use images, masks, activations, or predictions to determine its strength. Calibration can use development-set ground truth. Applying the policy to a new landmark must not use $G_s$.
+Given landmark images and anchor masks, a frozen model with strength policy $\pi$ predicts point cloud $P$. Ground-truth cloud $G$ is available for calibration and evaluation, but not to select strength for a new landmark. ArchWorld contains 396 landmarks across eight regions~\cite{archworld}. Our structured study uses 18 calibration and 36 confirmation landmarks.
 
-ArchWorld contains 396 landmarks across eight geographic regions~\cite{archworld}. Experimental cohorts and their split definitions are specified within each study. In particular, the 54-landmark structured-intervention cohort uses 18 calibration and 36 internal confirmation landmarks, as detailed in Section~\ref{sec:point3}.
-
-After matched alignment and validity filtering, symmetric Chamfer distance averages unsquared nearest-neighbor Euclidean distances in both directions as follows.
+Symmetric Chamfer distance measures unsquared nearest-neighbor error in both directions
 \begin{equation}
  \mathrm{CD}(P,G)=\tfrac12\left[
  \frac{1}{|P|}\sum_{p\in P}\min_{g\in G}\|p-g\|_2+
  \frac{1}{|G|}\sum_{g\in G}\min_{p\in P}\|g-p\|_2\right].
 \end{equation}
-The first term measures prediction accuracy by finding a ground-truth neighbor for each predicted point. The second measures completeness by finding a predicted neighbor for each ground-truth point. Both are evaluated on whole-landmark clouds, rather than only the anchor. Alignment first estimates a similarity transform, comprising rotation, translation, and a uniform scale, using RANSAC, a robust procedure based on randomly sampled correspondences. Point-to-point iterative closest point (ICP) then refines alignment. The structured study enables the reference validity masks and ICP with correspondence threshold 0.1 in alignment coordinates, and fixes the evaluation seed. The same filtering and alignment procedure applies to each condition, although each prediction has its own fitted alignment.
-For landmark $s$, the reported error is
-\begin{equation}
- C_s=\mathrm{CD}_{\mathrm{norm},s}
-      =1000\,\frac{\mathrm{Scale}_s\,\mathrm{CD}_s}{\mathrm{Extent}_s},
-\end{equation}
-where scale converts reconstruction coordinates to metres and extent is in metres. Lower values are better. For the structured-intervention study, we report the mean and median across 36 equally weighted confirmation landmarks and the paired difference $\Delta_{s,h}=C_{s,h}-C_{s,\mathrm{scalar}}$. Negative differences favor the structured rule. No-intervention scores provide a second essential reference.
+The terms measure accuracy and completeness of the whole landmark, not only the anchor. Each condition uses the same validity filtering, robust similarity alignment (rotation, translation, and scale estimated by RANSAC), and point-to-point iterative closest point (ICP) refinement. Evaluation uses a fixed seed and ICP correspondence threshold 0.1 in alignment coordinates.
 
-Scale and extent are supplied benchmark metadata. Normalization expresses error relative to landmark size, with a factor of 1000 for readability. The resulting score is dimensionless and is not a percentage. Unless explicitly labeled as a per-landmark percentage, a reported cohort change is $100(\bar C_h/\bar C_r-1)$ for reference $r$. This differs from averaging individual percentage changes or taking their median. Ground truth enters calibration and evaluation only, not the attention objective used during steering.
+The reported score is
+\begin{equation}
+ C_s=1000\,\frac{\mathrm{Scale}_s\,\mathrm{CD}_s}{\mathrm{Extent}_s}.
+\end{equation}
+Supplied scale converts distances to metres, and extent normalizes by landmark size. The score is dimensionless and lower is better. Landmarks receive equal weight. Paired differences are $C_{s,h}-C_{s,r}$ for method $h$ and reference $r$, with negative values favoring $h$. Aggregate percentage changes are $100(\bar C_h/\bar C_r-1)$, not averages of per-landmark percentages.

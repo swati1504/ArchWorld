@@ -43,3 +43,19 @@ elbow, final-54 repair, distance definitions, coverage limitations, and 18/36
 split. The appendix now fits on one page and the report has 21 pages. The rebuilt
 PDF passed the build checks and changed pages were visually inspected. Saved
 results, model code, and the numerical evidence remain unchanged.
+
+## Concise full-report revision
+
+The remaining prose was condensed at the user's request. The report is now
+11 pages, with five pages of main text and six pages of methods, full group and
+landmark results, and the three reconstruction comparisons. Repeated findings
+and redundant plots/tables were removed from the narrative, while all original
+electronic evidence and figure files remain in the package. Essential equations,
+candidate strengths, calibration choices, paired uncertainty, subgroup cautions,
+failure diagnostics, hindsight-oracle distinctions, and selector limitations are
+retained. Statistical implementation details and the complete anchor table are
+in the appendix.
+
+The PDF built without undefined references/citations, overfull boxes, visible
+colons, or semicolons. All 11 rendered pages were inspected. Saved numerical
+evidence is unchanged. Other contributors' sections remain empty as requested.
