@@ -89,3 +89,13 @@ calibration transfer. It remains one paragraph and distinguishes observed
 diagnostics from causal hypotheses. Removed manual blank spacing keeps the
 report at four main pages and 11 total pages. Build and rendered-page checks
 passed, with numerical evidence unchanged.
+
+## Three-appendix edition
+
+The final PDF now has three appendices: Methods, Complete Results, and Selected
+Confirmation Reconstructions. Dataset and statistical procedures share one page.
+The complete anchor table and all-landmark matrix remain, followed by all three
+qualitative comparisons. Supplementary selector and hindsight-oracle analyses
+are excluded from the PDF but retained in the GitHub supplement. The report has
+10 pages, including four main pages. The build passed reference, layout, and
+punctuation checks, and the changed pages were rendered and inspected.
