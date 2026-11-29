@@ -1,0 +1,17 @@
+\section{Statistical Analysis Details}
+\label{app:analysis-details}
+The 28 continuous tests cross two references with five H1 features, six H2 features, and three H3 features. H1 uses extent, minimum and maximum coefficient, their ratio, and the scalar's mean relative update. H2 adds its own mean relative update. H3 uses extent and its own and the scalar's mean relative updates. Coefficient extrema span all layers and views. Relative update is the mean over 24 layers of anchor-masked update norm divided by activation norm, with denominator floored at $10^{-8}$ and zero contribution for rejected steps. It is not cumulative displacement.
+
+Spearman correlations use average ranks for ties and signed paired error differences. The 18 categorical tests cross anchor, region, and building type with three methods and two references. They measure the fraction of centered rank variation in $\log(C_h/C_r)$ explained by categories, retaining singletons.
+
+Both families use 49,999 permutations with $p=(1+b)/50{,}000$, where $b$ counts null statistics at least as extreme as observed. Continuous tests permute outcome ranks and use absolute correlation. Categorical tests jointly permute landmark outcome vectors. Global Benjamini--Hochberg correction controls false discoveries and Holm correction controls family-wise error across all 46 tests. Their null interpretation assumes exchangeability within this selected cohort. Correlation intervals use 4000 paired bootstrap resamples, excluding undefined constant resamples and reporting that conditioning.
+
+Accepted-layer counts and clipping counts are constant. H1's relative update is essentially fixed at 0.02, and view counts are almost constant. These do not enter the continuous search. Original error versus improvement shares an error term algebraically and is not treated as an independent predictor. Full tests, sensitivity checks, and diagnostics remain in the accompanying electronic tables.
+
+\section{Complete Anchor-Group Results}
+\label{app:anchor-results}
+Each entry is the percentage change in the group's mean whole-landmark normalized Chamfer error. Negative is better. The upper rows contain repeated groups and the lower rows single landmarks. These post-hoc comparisons describe this cohort, not causal anchor effects.
+\begin{center}
+\input{anchor_analysis/all_anchors_table}
+\end{center}
+\clearpage
