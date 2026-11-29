@@ -1,0 +1,158 @@
+\section{Layer-, View-, and Anchor-Dependent Strengths}
+\label{sec:point3}
+\subsection{Research Question}
+\label{sec:structured-overview}
+We test whether intervention strength should depend on layer magnitudes (H1), anchor visibility per view (H2), or anchor category (H3). Our contribution comprises the selected cohort, three strength rules, matched experiments, and analysis. The backbone, supplied anchors, and attention objective are inherited. Only strength choices are calibrated, with no model retraining.
+
+\subsection{Dataset Construction and Audit}
+\label{sec:structured-data}
+\subsubsection{From 317 eligible landmarks to 54}
+We select whole landmarks from a frozen development list of 317 within the 396-landmark ArchWorld benchmark. Selection uses image descriptors and metadata, without reconstruction errors.
+
+First, we search for subsets covering all nine building types and eight regions, with approximately proportional building-type counts. Local swaps improve coverage and distribution balance. We compare several subset sizes and choose 40 at the coverage curve's elbow, where additional landmarks give diminishing gains. The elbow is the largest normalized coverage gain above the line joining the curve's endpoints. It is a heuristic choice, not a statistical guarantee of representativeness.
+
+These 40 omit 13 named anchor categories and the missing-label category. We retain all 40 and add one landmark for each missing category. Among the 336 possible combinations, we choose the lowest-scoring set of 54. Fourteen is the minimum number of additions under this constraint, not a globally optimal sample size.
+
+Both stages use
+\begin{equation}
+ Q(S)=0.35\bar d_S+0.35d_{95,S}
+       +0.15\overline{\mathrm{TV}}_S+0.15\overline{\mathrm{KS}}_S.
+ \label{eq:structured-subset}
+\end{equation}
+Here $d_S(x)=\min_{s\in S}D(x,s)$ is each unselected landmark's distance to its nearest selected landmark, and $\bar d_S$ and $d_{95,S}$ summarize its mean and 95th percentile. Selected landmarks' zero self-distances are excluded. $D$ equally combines appearance, categorical metadata, physical extent, and photo-collection properties. Appearance uses Euclidean distances between landmark means and standard deviations of unit-normalized VGGT image descriptors. Metadata uses the fraction of mismatched building-type, region, and anchor labels. Extent uses absolute log-one-plus differences. Photo collections use standardized Euclidean distance over image count, duplicates, resolution, and aspect-ratio summaries. Each family is scaled by its median positive development-pool distance before averaging.
+
+Total variation (TV) measures category-proportion differences, averaged over building type, region, and anchor. Kolmogorov--Smirnov (KS) distance measures the largest cumulative-distribution difference, averaged over extent, image count, duplicate fraction, and median megapixels. The score weights are fixed design choices. All normalization uses the 317 development landmarks. The final expansion prioritizes missing anchors without enforcing proportional quotas.
+
+\begin{table}[t]
+\caption{Distribution gaps for the selected 54 landmarks. Lower is closer. The full-benchmark column is a post-selection metadata audit. Dashes indicate unavailable full-benchmark photo descriptors.}
+\label{tab:structured-subset}
+\centering
+\begin{tabular}{lrr}
+\toprule
+Attribute / distance & Training (317) & Full (396)\\
+\midrule
+Building type / TV & 0.0782 & 0.0774\\
+Region / TV & 0.0331 & 0.0236\\
+Supplied anchor / TV & 0.2017 & 0.1978\\
+Extent / KS & 0.0444 & 0.0539\\
+Image count / KS & 0.0983 & ---\\
+Duplicate fraction / KS & 0.0612 & ---\\
+Median megapixels / KS & 0.0721 & ---\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Coverage and its limits}
+The final 54 cover all nine building types, eight regions, and 25 supplied anchor categories, including missing labels. Across the 263 unselected development landmarks, nearest-selected distance has mean 0.50175 and 95th percentile 0.69028. Region proportions remain close to the development pool (TV 0.0331), while deliberate inclusion of rare anchors increases anchor imbalance (TV 0.2017). Table~\ref{tab:structured-subset} also audits metadata against the full benchmark.
+
+Coverage is assessed using the same saved descriptors used for selection. It measures similarity in that representation, not reconstruction accuracy or a percentage of representativeness. The cohort is deliberately selected rather than randomly sampled, so population-wide generalization remains unproven. Figure~\ref{fig:structured-selection} visualizes the distances.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/selection_representations.pdf}
+\caption{Metric multidimensional scaling displays the appearance distance (left) and composite distance (right). The original 40 and 14 additions are shown against the other 263 development landmarks. Selection uses the full distances, not these approximate two-dimensional projections.}
+\Description{Two maps show the original forty, fourteen additions, and unselected development landmarks.}
+\label{fig:structured-selection}
+\end{figure*}
+
+\subsubsection{Calibration, confirmation, and images}
+A metadata-only search over 512 allocations, with seed 1729, splits the 54 into 18 calibration and 36 confirmation landmarks. Anchor categories with at least three examples retain at least two for calibration and one for confirmation. The chosen allocation maximizes combined region/type coverage, then minimizes their summed TV relative to the 54. Calibration selects hyperparameters by mean reconstruction error. These settings are frozen before evaluating the separate confirmation landmarks. The 18/36 split is a design choice, not a power-analysis result.
+
+Selection descriptors use all 14,333 source photographs. Reconstruction separately samples up to 50 distinct registered images per landmark, uniformly with a fixed seed, requiring matching depth and validity data and retaining all eligible images when fewer are available. The runs use 2,622 images in total, including 1,776 confirmation images. Confirmation comprises 35 landmarks with 50 views and Bell Tower of Vank Cathedral with 26. Landmarks, not individual images, are the evaluation units.
+
+SAM 3 segments the named anchor, and its pixel masks are mapped to patch tokens and reused across hypotheses. These differ from geometric evaluation's validity masks. We retain supplied anchors except for Forth Bridge (bridge) and Washington Monument (obelisk, replacing an altar label that produced empty masks). The split remains fixed. These corrections leave 24 executed anchor labels overall and 23 in confirmation, compared with 25 supplied categories used for selection. Numerical mask checks passed, but complete semantic overlay review remains outstanding.
+
+\subsection{Structured Intervention Rules}
+\label{sec:structured-rules}
+All rules retain the reference objective, 24 layers, single-step update, and acceptance check. They change the coefficient multiplying the gradient across all tokens. Anchor masks define the objective and H1's normalization, not the update's spatial support.
+
+\paragraph{H1 layer-dependent relative strength.}
+To make relative perturbations comparable across layers, set
+\begin{equation}
+ \eta_l=\min\!\left(10^5,
+ \frac{\alpha\|T_l[M]\|_2}{\max(\|g_l[M]\|_2,10^{-8})}\right),
+ \quad \alpha\in\{0.01,0.02\}.
+ \label{eq:structured-h1}
+\end{equation}
+$T_l[M]$ and $g_l[M]$ select anchor activations and gradients. Their norms span all selected tokens and channels. Before clipping and acceptance, the update norm targets fraction $\alpha$ of the activation norm. Empty masks or zero masked gradients give zero steps.
+
+\paragraph{H2 view-dependent strength.}
+Let $n_v$ count anchor tokens in view $v$ at the first hook, with mean $\bar n$. Set
+\begin{equation}
+ q_v=\operatorname{clip}\!\left(\sqrt{\frac{n_v+1}{\bar n+1}},0.5,2\right),
+ \qquad \eta_v=\frac{\eta q_v}{\sqrt{V^{-1}\sum_uq_u^2}},
+ \label{eq:structured-h2}
+\end{equation}
+with base $\eta\in\{100,1000\}$. More visible anchors receive larger coefficients, frozen across layers. Root-mean-square normalization preserves $V^{-1}\sum_v\eta_v^2=\eta^2$, not the resulting update norm. Coefficients apply to every token in each view, including views where the anchor is absent.
+
+\paragraph{H3 anchor-dependent strength.}
+For category $a$ with at least two calibration landmarks $\mathcal C_a$, choose
+\begin{equation}
+ \eta_a^*=\arg\min_{\eta\in\{100,1000\}}
+ \frac{1}{|\mathcal C_a|}\sum_{s\in\mathcal C_a}C_s(\eta).
+ \label{eq:structured-h3}
+\end{equation}
+Other categories use the globally selected scalar. This frozen lookup uses no new-scene ground truth. Column and statue select 100. Arch, facade, tower, window, and every fallback category select 1000. Seventeen confirmation landmarks have supported categories and 19 use the fallback.
+
+\subsection{Experimental Protocol}
+\label{sec:structured-evaluation}
+Mean calibration error selects scalar $\eta=1000$ (9.68941 versus 10.84976 for 100), H1 $\alpha=0.02$ (10.26246 versus 11.52723 for 0.01), and H2 base $\eta=100$ (9.96551 versus 10.69762 for 1000). H2 and the scalar therefore differ in both weighting and calibrated base strength.
+
+All hypotheses share ordered images, masks, controls, NVIDIA L4 hardware, float32 weights with reference autocast, and seed 1729. Reference-equivalence and identity checks passed, including exact agreement of repeated controls. All 54 landmarks completed for each hypothesis. H1 and H2 each have 198 scene/condition jobs and H3 has 129, totaling 525, excluding extra reference checks. H3 reuses identical scalar conditions. These counts establish completion, not equal compute cost. Calibration settings remain frozen throughout confirmation.
+
+\input{sections/07c_reconstruction_examples}
+
+\subsection{Results}
+\label{sec:structured-results}
+Original VGGT has the lowest mean error. H1 has the lowest mean among interventions and the lowest median overall (Table~\ref{tab:structured-main}). All results use the same 36 confirmation landmarks.
+
+The scalar's benefit on calibration does not transfer to confirmation. On the 18 calibration landmarks, $\eta=1000$ lowers mean error from original VGGT's 10.54464 to 9.68941, an 8.11\% reduction. On the 36 confirmation landmarks, it instead raises mean error from 13.92426 to 14.76303, a 6.02\% increase. Thus calibration supported the selected strength, but did not establish a general improvement on new landmarks.
+
+\begin{table}[t]
+\caption{Confirmation error. Lower is better. Original VGGT has the best mean and H1 the best median.}
+\label{tab:structured-main}
+\centering
+\input{generated/main_table}
+\end{table}
+
+\paragraph{H1 improves the scalar, but not the original mean.}
+H1 reduces the scalar mean by 4.22\%, with 23 wins and 13 losses. Against original VGGT it improves 21 landmarks, but mean error is 1.55\% higher. Its largest scalar-relative gain is Place Jacques-Cartier ($-11.6646$), while its largest scalar-relative regression is Heian-jing\={u} ($+7.6066$).
+
+\paragraph{H2 has no mean benefit over the scalar.}
+Mean error changes by +0.03\%, with 13 wins and 23 losses. Against original VGGT, H2 improves 20 landmarks but has 6.05\% higher mean error. Large gains, including Itmad-Ud-Daulah's Tomb, are offset by regressions. This evaluates the calibrated policy, not view weighting isolated at equal base strength.
+
+\paragraph{H3's benefit comes from three predictions.}
+H3 reduces the scalar mean by 2.41\%, with two wins, one loss, and 33 exact prediction ties. Only the two statues and one column use 100 instead of 1000. Marine Corps War Memorial improves from 36.4341 to 28.0207 and Palacio Legislativo from 21.5322 to 16.9522, while Mansudae Grand Monument worsens from 4.9141 to 5.1155. Against original VGGT, H3 improves 22 landmarks but has 3.47\% higher mean error.
+
+\paragraph{Failure concentration.}
+The three worst cases account for 74.24\%, 74.32\%, and 86.44\% of summed error increases for H1, H2, and H3. These large regressions outweigh many gains and remain in the reported scores.
+
+\subsection{Reconstruction Examples}
+\label{sec:structured-reconstructions}
+Figures~\ref{fig:structured-reconstruction-h1}--\ref{fig:structured-reconstruction-h3} show one success per hypothesis, selected after evaluation as the largest percentage improvement over original VGGT among landmarks beating both controls. These illustrate possible gains, not typical performance. All nine exported conditions reproduce the saved prediction hashes and metrics. Each displayed pair uses the same camera, point size, and framing, without geometric smoothing. Errors are computed on the full evaluated clouds, not the detail insets.
+
+\subsection{Anchor-Group Findings}
+The 36 confirmation landmarks contain 23 executed labels. Repeated groups are arch ($n=8$), facade ($n=3$), and bridge, pillar, statue, and window ($n=2$ each). The other 17 are singletons. Labels are kept separate, including pillar and column. Group changes use ratios of equally weighted group means, as in the overall metric.
+
+H1 improves all three facades against both controls, with a 16.80\% lower group mean than original VGGT. H2 improves both pillar landmarks against both controls, with a 2.14\% reduction versus original. H3 lowers the statue-group mean by 15.90\% versus original, but only one statue beats the scalar. Its single column case improves by 21.27\% versus scalar and 0.82\% versus original. H3's other groups inherit scalar predictions.
+
+These are post-hoc whole-landmark results grouped by anchor label, not errors measured only within the anchor. Small groups, particularly singletons, cannot establish which method generally suits an architectural category.
+
+\subsection{Why Some Interventions Regress}
+\label{sec:regression-analysis}
+All 24 updates were accepted even on harmful runs. The acceptance criterion rewards attention to anchor tokens, but does not test geometric consistency, so a successful attention update can still distort the reconstruction. At Heian-jing\={u}, H1 increases the mean relative activation update from the scalar's 0.202\% to 2.00\%, while error rises from 17.0083 to 24.6149. This is consistent with excessive perturbation. Yet H2 has the smallest update at Pal\'acio Nereu Ramos (0.194\%) and the largest error (56.4200 versus original 36.7702), so magnitude alone is insufficient. Update direction and allocation across views may also matter. Incomplete masks or attention between similarly labeled but noncorresponding structures could reinforce unhelpful relationships, and updates affect all tokens, not only anchor patches. Finally, a strength selected on 18 calibration landmarks may transfer poorly to a new scene, with no learned option to abstain. These mechanisms are hypotheses, not established causes. Paired failure reconstructions and mask overlays would help distinguish them.
+
+\subsection{Uncertainty, Takeaway, and Limitations}
+\label{sec:point3-findings}
+\label{sec:structured-limitations}
+\noindent\begin{minipage}{\columnwidth}
+\centering
+\includegraphics[width=\columnwidth]{figures/scalar_uncertainty.pdf}
+\captionof{figure}{Mean changes versus scalar steering on 36 landmarks, with pointwise 95\% paired-bootstrap intervals. Negative is better. Every interval includes zero.}
+\label{fig:structured-uncertainty}
+\end{minipage}\par\medskip
+Figure~\ref{fig:structured-uncertainty} summarizes the scalar-relative effects and their uncertainty.
+
+We bootstrap the 36 paired landmark scores 100,000 times with seed 20261126, using the 2.5th and 97.5th percentiles of mean differences for 95\% intervals. H1's mean difference is $-0.6224$ versus scalar, with interval $[-1.5247,0.1813]$, and $+0.2164$ versus original, with interval $[-0.7849,1.4040]$. All six method/reference intervals include zero. No exact two-sided sign test survives Holm correction across six comparisons. None of 46 exploratory associations, comprising 28 Spearman correlations and 18 categorical comparisons evaluated with 49,999 permutations, survives global Benjamini--Hochberg or Holm correction. H1 and H3 retain their scalar-relative mean advantage after every single-landmark omission, but this does not establish significance.
+
+H1 offers the strongest observed improvement over scalar steering, but no rule improves original VGGT's mean. One 18/36 split, one sampling seed, two candidates per rule, and sparse anchor groups limit generalization. Mask semantics still require review. No matched five-strength oracle sweep was run. The evidence supports individual gains and failure diagnostics, not general superiority or a reliable selector.

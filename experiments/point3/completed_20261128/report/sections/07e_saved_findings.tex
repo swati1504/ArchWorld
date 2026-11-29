@@ -1,0 +1,15 @@
+\subsection{Failure Concentration and Selection Potential}
+\label{sec:saved-findings}
+The three largest regressions account for 74.24\%, 74.32\%, and 86.44\% of the gross harm for H1, H2, and H3. Gross harm is the sum of positive method-minus-original differences, not total error. For H1, gains contribute $-0.7627$ and harms $+0.9791$ after dividing each by 36, leaving net degradation $+0.2164$. Thus many improvements are outweighed by a few large failures.
+
+At least one intervention beats original VGGT on 28 landmarks. A hindsight selector choosing the lowest recorded error per landmark would reach mean 13.3201 among scalar/H1/H2/H3, or 12.8996 when original VGGT is also allowed. Choosing only between H1 and original would reach 13.1615. These are ground-truth oracles over the measured candidates, not achieved selectors or a full five-strength sweep.
+
+The saved H3 outputs also permit a matched-strength comparison on its three scalar-100 confirmation cases. H2 at base 100 is worse on all three, raising their mean from 16.6961 to 19.6134 (+17.47\%). This shows that view weighting can hurt at equal base strength, but the two statues and one column are not representative of the full cohort.
+
+\subsection{Exploratory Method Selection}
+\label{sec:complete-selection}
+We retrospectively test selectors among frozen scalar/H1/H2/H3 predictions. Anchor-, building-type-, and region-based rules choose the lowest mean calibration error within categories having at least two examples, otherwise falling back to the best global calibration candidate, H3. They directly support 17, 24, and 36 confirmation landmarks, respectively. An appearance-based rule chooses the best mean-error method among the three nearest calibration landmarks using the saved full appearance distances, without tuning the neighbor count.
+
+All four rules evaluate all 36 landmarks. Their mean errors are 14.2396, 14.1574, 14.5274, and 14.4054, respectively. Each improves the scalar's 14.7630, but none beats H1's 14.1406 or original VGGT's 13.9243. Appearance selection departs from H1 on eight cases, yielding one improvement and seven regressions.
+
+Although fitting uses calibration scores, these analyses were motivated after inspecting confirmation outcomes and are not a new blinded evaluation. Their input tables lack original-VGGT calibration errors, so abstention cannot be learned. Appearance descriptors also use a different image population from reconstruction. No reliable scene-to-method selection rule is established.

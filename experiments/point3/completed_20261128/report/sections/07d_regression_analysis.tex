@@ -1,0 +1,7 @@
+\subsection{Why Some Interventions Regress}
+\label{sec:regression-analysis}
+Every selected run accepted all 24 layer updates, yet H1, H2, and H3 worsened 15, 16, and 14 landmarks against original VGGT. Attention-based acceptance therefore failed to screen out harmful reconstructions.
+
+Excessive perturbation is one possible cause. At Heian-jing\={u}, H1's mean anchor-masked update is 2.00\%, versus 0.202\% for the scalar, while error rises from 17.0083 to 24.6149. However, magnitude alone is insufficient. At Pal\'acio Nereu Ramos, H2 has the smallest update (0.194\%) but the largest error (56.4200 versus original 36.7702).
+
+Other plausible causes include incomplete masks, attention between noncorresponding structures, harmful allocation across views, and poor transfer from calibration. The rules have no learned option to abstain. Alignment or distant points can also increase Chamfer error, and ICP depends on its initial alignment~\cite{open3d_icp}. These are hypotheses, not demonstrated causes. Mask overlays, paired failure reconstructions, and separate accuracy/completeness errors are the next diagnostic checks.
