@@ -4,8 +4,8 @@
   "pdf_pages": 13,
   "appendices": false,
   "files_sha256": {
-    "report/main.pdf": "258130b8091eb522b49e90da71fbcc34ad48a9171f4e264abb10cffa8b3c6754",
-    "delivery/AdaptiveAttend_Overleaf.zip": "abe486ed7fe65c44545e99ebd90cdb6536cd5b137daa6c6aa48b8e60b0e9c955"
+    "report/main.pdf": "096e700bc4d514227d077ea00dee3846a68e63133d20a5df3ebc5c1fc81cef51",
+    "delivery/AdaptiveAttend_Overleaf.zip": "b93082431c8e5b4b8d5d9d88bb0b1b8976d9bae2126c7302f37e3e1479c429d3"
   },
   "drive_pdf": "https://drive.google.com/file/d/1MSH3_zPgvBYb52i1jVf7RVVXAWjMkhey/view",
   "drive_overleaf_zip": "https://drive.google.com/file/d/1qvn6kNIedmT9wvLE7nxctwU-LdksbBnM/view",
@@ -46,5 +46,16 @@
     "pages": 13,
     "layout": "All pages inspected; no overfull boxes or unresolved references/citations.",
     "model_runs_added": 0
+  },
+  "reference_update": {
+    "references": 6,
+    "all_cited_in_text": true,
+    "ai_assistance_paragraph_removed_at_user_request": true,
+    "pages": 13,
+    "changed_files": [
+      "main.tex",
+      "sections/01_introduction.tex",
+      "sections/10_contributions.tex"
+    ]
   }
 }

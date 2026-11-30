@@ -1,5 +1,11 @@
 # Final report review — 29 November 2026
 
+Subsequent requested edit: all six proposal references are now cited in the paper,
+with a brief related-work paragraph. The AI-assistance paragraph was removed from
+the paper at the user's request. The report remains 13 pages. The checklist below
+records the preceding review; this later edit supersedes its bibliography and
+disclosure changes.
+
 The user explicitly authorized factual corrections throughout the team report.
 This supersedes the earlier instruction to preserve the supplied team sections.
 The original section hashes remain in the delivery provenance, alongside the
@@ -51,8 +57,9 @@ overfull boxes. All pages were visually reviewed. The final PDF and ZIP are
 fingerprinted and checked by `verify_package.py`.
 
 The original proposal was checked for scope. The course's general submission
-guidance requests attribution of non-trivial GenAI use, which the report now
-provides. A project-specific final-report grading rubric and page limit were not
+guidance requests attribution of non-trivial GenAI use. The review added this
+attribution, and the subsequent user edit removed it from the paper. A
+project-specific final-report grading rubric and page limit were not
 available in the reviewed materials; this review does not certify a grade or
 replace checking the current assignment instructions.
 

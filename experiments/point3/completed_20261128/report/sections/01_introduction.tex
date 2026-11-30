@@ -4,4 +4,7 @@ VGGT predicts scene geometry from multiple images using a frozen pretrained mode
 
 AdaptiveAttend investigates how to choose intervention strength without accessing the new scene's ground-truth reconstruction. The project considers matched baseline evaluation, scene-level selection from Pass-1 statistics and predicted geometry, and structured strengths that vary by layer, view, or architectural anchor. Ground-truth reconstruction may be used for development and calibration, but cannot be used by a selector at inference time. The benchmark, pretrained backbone, supplied architectural anchors, and reference intervention are inherited components.
 
+\paragraph{Related work.}
+Prompt-to-Prompt controls cross-attention for text-guided image editing~\cite{prompt2prompt}. Attend-and-Excite uses attention-based guidance to improve subject coverage in text-to-image generation~\cite{attendexcite}. Emergent Extreme-View Geometry studies 3D representations under non-overlapping views and adapts selected backbone biases~\cite{extremeview}. These studies provide context for modifying internal representations; ArchAttend supplies the reconstruction intervention evaluated here.
+
 The team repository is available at \url{https://github.com/swati1504/ArchWorld}.
